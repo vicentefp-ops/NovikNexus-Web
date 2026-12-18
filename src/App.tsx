@@ -59,7 +59,7 @@ export default function App({lang}:{lang:Language}) {
           <div className="lead">
             <p className="label"><i className="ruler" aria-hidden="true"/>{t('Dental software','Software dental')}</p>
             <h1>{page.headline[0]} <br/>{page.headline[1]} <br/><em>{page.headline[2]}<span>.</span></em></h1>
-            <p>{t('At Novik Nexus, we build dental software to review medication, chart periodontal measurements by voice and track tooth whitening over time.','En Novik Nexus creamos software dental para revisar la medicación, dictar el periodontograma y seguir la evolución del blanqueamiento.')}</p>
+            <p>{t('At Novik Nexus, we aim to open new frontiers for artificial intelligence in dentistry. We explore what seems out of reach today to create tools that could be part of every dental practice tomorrow.','En Novik Nexus queremos abrir nuevas fronteras para la inteligencia artificial en odontología. Investigamos lo que hoy parece fuera de alcance para convertirlo en herramientas que mañana formen parte de cada consulta.')}</p>
             <a href="#ecosystem" className="primary">{t('Explore our products','Explorar productos')} <Arrow direction="down"/></a>
           </div>
           <button className="play" data-play={t('Play video','Reproducir vídeo')} data-pause={t('Pause video','Pausar vídeo')} aria-label={t('Play video','Reproducir vídeo')} hidden>
