@@ -10,38 +10,65 @@ export const honours=[
    en:['Finalist','Fundació SCOE Award for Best Digital Innovation']}
 ]
 
-function Laurel(){
-  return <svg viewBox="0 0 100 76" width="100" height="76" aria-hidden="true" fill="currentColor">
-    {[1,-1].map(side=><g key={side} transform={side===1?'':'translate(100 0) scale(-1 1)'}>
-      <path d="M56 72Q7 60 17 21" stroke="currentColor" fill="none"/>
-      {Array.from({length:7},(_,i)=>{
-        const t=i/7, x=16-12*t+48*t*t, y=22+60*t-15*t*t
-        return <g key={i} transform={'translate('+x+' '+y+') rotate('+(i*11-10)+')'}>
-          {i!==0 && <path d="M0 0Q-10-2-12-14Q-2-9 0 0"/>}
-          <path d="M0 0Q0-10 10-16Q10-6 0 0"/>
+// Both branches follow the same circular arc. Each pair of leaves opens
+// at its attachment point as the stroke reaches it, starting at the base.
+const leaves=Array.from({length:10},(_,i)=>{
+  const angle=104+13*i
+  const rad=angle*Math.PI/180
+  const x=(100+76*Math.cos(rad)).toFixed(2)
+  const y=(77+76*Math.sin(rad)).toFixed(2)
+  return `translate(${x} ${y}) rotate(${angle-180})`
+})
+
+function Laurel({id}:{id:string}){
+  const gold='gold-'+id
+  return <svg viewBox="0 0 200 164" width="200" height="164" aria-hidden="true" className="laurel" fill="currentColor">
+    <defs>
+      <linearGradient id={gold} x1="0" x2="1" y1="0" y2="1">
+        <stop stopColor="#c48054"/><stop offset=".48" stopColor="#ffe2b7"/><stop offset="1" stopColor="#d89764"/>
+      </linearGradient>
+    </defs>
+    {[1,-1].map(side=><g key={side} transform={side===1?'':'translate(200 0) scale(-1 1)'}>
+      <path className="stem" d="M115.8 151.34A76 76 0 0 1 43.52 26.14" pathLength="1" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/>
+      {leaves.map((transform,i)=><g key={i} transform={transform}>
+        <g className="sprig" style={{animationDelay:`calc(var(--delay) + ${175+85*i}ms)`}}>
+          <path fill={`url(#${gold})`} d="M0 0C-12-4-16-13-16-25C-7-19-1-12 0 0Z"/>
+          <path fill="#8f502f" opacity=".38" d="M0 0Q-10-10-16-25Q-12-7 0 0"/>
+          {i<9?<path fill={`url(#${gold})`} d="M0 0Q-1-14 12-22Q12-8 0 0"/>:
+            <path fill={`url(#${gold})`} d="M0 0Q-6-15 4-32Q10-13 0 0"/>}
         </g>
-      })}
+      </g>)}
     </g>)}
-    <path d="M50 20L53 30L64 32L55 38L58 49L50 42L42 49L45 38L36 32L47 30Z"/>
+    <path className="award-star" fill={`url(#${gold})`} d="M100 25l3.5 8 8.7.8-6.6 5.8 2 8.5-7.6-4.5-7.6 4.5 2-8.5-6.6-5.8 8.7-.8Z"/>
   </svg>
 }
+
 export default function Awards({lang}:{lang:Language}){
   const es=lang==='es'
   return <section className="honours" id="about" aria-labelledby="vision">
     <div className="wrap">
-      <div className="honours-title arrive">
-        <Laurel/>
-        <h2 id="vision">{es?'Reconocimientos a':'Recognition for'} <em>Novik</em></h2>
+      <div className="honours-intro">
+        <div className="honours-title arrive">
+          <p className="label">{es?'Premios':'Awards'} · Novik</p>
+          <h2 id="vision">{es?'Dos reconocimientos.':'Two honours.'} <em>{es?'Y esto es solo el principio.':'And this is just the beginning.'}</em></h2>
+        </div>
+        <div className="honours-copy arrive">
+          <p>{es?'Los reconocimientos que ha recibido Novik representan un hito en nuestra trayectoria y un estímulo para seguir elevando nuestras aspiraciones.':'The recognition Novik has received marks a milestone for us and inspires us to aim even higher.'}</p>
+          <p>{es?'En Novik Nexus queremos que las ideas que hoy despiertan el interés del sector se conviertan mañana en herramientas imprescindibles para los profesionales de todo el mundo.':'At Novik Nexus, we want the ideas that capture the dental community’s attention today to become essential tools for professionals around the world tomorrow.'}</p>
+        </div>
       </div>
       <div id="traction">
-        {honours.map(h=><a key={h.name} href={h.url} className="honour arrive">
-          <div>
-            <span>{h[lang][0]} · 2025</span>
+        {honours.map((h,i)=><a key={h.name} href={h.url} className="honour arrive">
+          <div className="distinction">
+            <Laurel id={String(i)}/>
+            <div className="award-result"><b>{h[lang][0]}</b> <time dateTime="2025">2025</time></div>
+          </div>
+          <div className="award-info">
             <h3>{h.name}</h3>
             <p>{es?h.event:h.eventEn}</p>
+            <p>{h[lang][1]}</p>
           </div>
-          <p>{h[lang][1]}</p>
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 20 20 4M6 4h14v14"/></svg>
+          <svg className="award-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M4 20 20 4M6 4h14v14"/></svg>
         </a>)}
       </div>
     </div>

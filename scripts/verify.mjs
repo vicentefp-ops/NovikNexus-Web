@@ -228,6 +228,12 @@ try {
        assert.equal(await find('article').count(),5)
        assert.equal(await find('#international li:visible').count(),36)
        assert.equal(await find('.honour').count(),2)
+       const es=path==='/es/'
+       assert.equal(await find('#about h2').textContent(),es?'Dos reconocimientos. Y esto es solo el principio.':'Two honours. And this is just the beginning.')
+       assert.equal(await find('#about .honours-copy p').count(),2)
+       assert.equal(await find('.honour .laurel').count(),2)
+       assert.deepEqual(await find('.award-result b').allTextContents(),es?['Ganador','Finalista']:['Winner','Finalist'])
+       assert.deepEqual(await find('.award-result time').allTextContents(),['2025','2025'])
        assert.equal(await find('details').count(),4)
        const data=JSON.parse(await find('script[type="application/ld+json"]').textContent())
        const entry=data['@graph'][2]

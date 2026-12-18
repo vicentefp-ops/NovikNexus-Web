@@ -240,6 +240,10 @@ function globe(){
 export function startMotion(){
   if(!('IntersectionObserver' in window))return
   document.querySelectorAll<HTMLElement>('.print').forEach(animatePlate)
+  // Keep the award links visible until we can actually observe offscreen entries.
+  if(!reduced.matches)document.querySelectorAll('.honour').forEach(el=>{
+    if(el.getBoundingClientRect().top>=innerHeight)el.classList.add('awaiting-entry')
+  })
   document.querySelectorAll('.arrive').forEach(n=>once(n,()=>n.classList.add('entered')))
   globe()
 }
