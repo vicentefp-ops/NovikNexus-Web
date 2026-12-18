@@ -25,6 +25,7 @@ function translatedDocument(content:string,lang:Language) {
 const locales=['en','es'] as const
 const legal=['privacy-policy.html','terms-of-use.html']
 const url=(lang:Language, slug='')=>origin+base(lang)+slug
+const productDescription=(p:ReturnType<typeof products>[number])=>p.status+'. '+p.text+' '+p.context
 const alternatives=(slug='')=>[...locales,'x-default' as const].map(l=>
   <link rel="alternate" key={l} hrefLang={l} href={url(l==='es'?'es':'en',slug)}/>
 )
@@ -54,7 +55,7 @@ function Head({lang}:{lang:Language}) {
           mainEntity:questions.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))},
         about:{'@id':company},isPartOf:{'@id':site},publisher:{'@id':company},image,
         mainEntity:{'@type':'ItemList',itemListElement:items.map((p,i)=>({
-          '@type':'ListItem',position:i+1,name:p.name,description:p.status+'. '+p.text,url:here+'#'+p.id
+          '@type':'ListItem',position:i+1,name:p.name,description:productDescription(p),url:here+'#'+p.id
         }))}}
     ]
   }
@@ -118,7 +119,7 @@ const overview=locales.map(lang=>[
   pages[lang].intro,
   '['+(lang==='en'?'International reach':'Alcance internacional')+']('+url(lang)+'#international) · '+pages[lang].questions[1][1],
   honours.map(h=>'- Novik · ['+h.name+']('+h.url+') · '+h[lang][0]+' · '+h[lang][1]+' (2025)').join('\n'),
-  products(lang).map(p=>'- ['+p.name+']('+(p.url??url(lang)+'#'+p.id)+') — '+p.status+'. '+p.text).join('\n'),
+  products(lang).map(p=>'- ['+p.name+']('+(p.url??url(lang)+'#'+p.id)+') — '+productDescription(p)).join('\n'),
   '[Privacy / Privacidad]('+url(lang,legal[0])+') · [Terms / Términos]('+url(lang,legal[1])+')'
 ].join('\n\n'))
 writeFileSync('public/llms.txt','# Novik Nexus\n\n> Novik Nexus, S.L. · '+email+' · +'+phone+'\n\n'+overview.join('\n\n')+'\n')

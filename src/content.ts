@@ -38,61 +38,61 @@ export function products(lang: Language) {
     {
       id: 'novik', name: 'Novik', logo: '/logo.png', url: es ? 'https://novik.ai/es' : 'https://novik.ai/',
       status: es ? 'Beta abierta' : 'Open beta',
-      title: es ? '¿Qué ha cambiado en la medicación desde la última visita?' : 'What has changed on the medication list since the last visit?',
+      title: es ? 'La inteligencia artificial al servicio de la decisión clínica.' : 'AI for informed clinical decisions.',
       text: es
-        ? 'Antes de una intervención, el odontólogo reúne los antecedentes sin datos identificativos, la medicación actual y el procedimiento previsto. Novik utiliza inteligencia artificial para organizar esta información y señalar posibles riesgos para su revisión.'
-        : 'Before a procedure, a dentist brings together a de-identified medical history, current medications and the proposed treatment. Novik uses AI to organise this information and highlight potential risks for review.',
+        ? 'Queremos que cada odontólogo tenga a su alcance el conocimiento científico que necesita en el momento de tomar una decisión. Con Novik, llevamos la inteligencia artificial al corazón de la planificación clínica.'
+        : 'We want every dentist to have the scientific evidence they need at their fingertips when it’s time to make a decision. With Novik, we bring artificial intelligence to the heart of treatment planning.',
       context: es
-        ? 'El informe enlaza con las referencias que sustentan el análisis. Así se puede volver al artículo original, comprobar a qué pacientes se refiere y valorar si encaja con el caso que hay sobre la mesa.'
-        : 'The report links back to the references behind the analysis. The dentist can open a paper, check who was studied and decide whether the findings apply to the person in the chair.',
+        ? 'Analizamos los antecedentes médicos, la medicación y el tratamiento previsto para identificar posibles riesgos y ofrecer al profesional información respaldada por referencias científicas que puede consultar y contrastar.'
+        : 'Novik analyses the patient’s medical history, medication and planned treatment to flag potential risks. Dentists can consult the scientific sources behind the analysis and assess the evidence for themselves.',
       link: es ? 'Conocer Novik' : 'Visit Novik'
     },
     {
       id: 'periovox', name: 'PerioVox', logo: '/Logo%20Texto.png', url: es ? 'https://periovox.ai/es/' : 'https://periovox.ai/',
       status: es ? 'Acceso gratuito' : 'Free access',
-      title: es ? '«Tres, dos, tres». Y a la siguiente cara del diente.' : '“Three, two, three.” On to the next surface.',
+      title: es ? 'El futuro de la periodoncia se escribe con la voz.' : 'The future of periodontics starts with your voice.',
       text: es
-        ? 'Una mano sostiene el espejo. La otra, la sonda. Con PerioVox el profesional dicta las profundidades y ve cómo se completa el periodontograma en el navegador, sin tener que soltar el instrumental para teclear.'
-        : 'One hand holds the mirror. The other holds the probe. With PerioVox, clinicians can say each pocket depth aloud and watch the periodontal chart fill in on screen without putting down their instruments.',
+        ? 'Imaginamos una consulta en la que el profesional pueda dedicar toda su atención al paciente mientras su voz se encarga de registrar la exploración. Con PerioVox, esa idea ya es una realidad.'
+        : 'We imagined a practice where clinicians could give patients their full attention and chart an examination simply by speaking. With PerioVox, that vision is now a reality.',
       context: es
-        ? 'Si una cifra se ha entendido mal, se puede volver al diente y corregirla. En la revisión, el equipo puede comparar las dos visitas y localizar en qué puntos cambiaron el sondaje o el sangrado.'
-        : 'If a number was misheard, the clinician can go back to that tooth and correct it. At a follow-up visit, the team can compare the two charts to see exactly where probing depths or bleeding have changed.',
+        ? 'Cada medida dictada se incorpora al periodontograma en tiempo real. Una forma más natural de trabajar, con las manos libres para explorar y la posibilidad de revisar, corregir y comparar los resultados entre visitas.'
+        : 'Each measurement appears on the periodontal chart in real time as you dictate. Your hands stay free for the examination, and you can review, correct and compare findings across visits.',
       link: es ? 'Conocer PerioVox' : 'Visit PerioVox'
     },
     {
       id: 'chromic', name: 'Chromic', logo: '/brands/chromic.svg', url: es ? 'https://chromic.ai/es/' : 'https://chromic.ai/',
       status: es ? 'Demostración' : 'Demo',
-      title: es ? 'Entre la foto inicial y la final pasan semanas.' : 'Weeks can pass between the before and after photos.',
+      title: es ? 'Más allá del antes y el después.' : 'Beyond the before-and-after photos.',
       text: es
-        ? '¿En qué momento se notó el primer cambio? ¿Cuándo apareció la sensibilidad? Chromic propone registrar ambas cosas durante el blanqueamiento con fotografías guiadas y una tarjeta de referencia.'
-        : 'When did the first change become visible? When did sensitivity start? Chromic brings those two questions into whitening follow-up with guided photographs and a reference card.',
+        ? 'Queremos transformar la manera en que entendemos el blanqueamiento dental. Hacer visible su evolución, comprender el ritmo de cada tratamiento y acercar al paciente y al profesional a través de la tecnología.'
+        : 'We want to change the way we understand teeth whitening. Our aim is to make progress visible, understand the pace of each treatment and use technology to bring patients and clinicians closer together.',
       context: es
-        ? 'En la demostración, un caso ficticio permite recorrer el tratamiento por fechas. El equipo puede consultar la evolución estimada de la blancura, el producto utilizado en cada fase y la sensibilidad que comunicó el paciente.'
-        : 'In the demo, a fictional treatment unfolds date by date. The clinic can follow estimated changes in whiteness alongside the product used at each stage and the sensitivity reported by the patient.',
+        ? 'Chromic combina fotografía guiada, análisis de imagen y seguimiento de la sensibilidad para estimar la evolución de la blancura dental y explorar nuevas formas de personalizar el tratamiento.'
+        : 'Chromic combines guided photography, image analysis and sensitivity tracking to estimate changes in tooth whiteness and explore new ways to personalise treatment.',
       link: es ? 'Explorar Chromic' : 'Explore Chromic'
     },
     {
       id: 'implantik', name: 'Implantik', logo: '/implantik.jpeg', url: null,
       status: es ? 'En desarrollo' : 'In development',
-      title: es ? 'Hay un implante. Falta su ficha.' : 'The implant is there. Its records are missing.',
+      title: es ? 'Cada implante tiene una identidad. Queremos descubrirla.' : 'Every implant has an identity. We want to uncover it.',
       text: es
-        ? 'Una radiografía puede mostrar varios implantes colocados en épocas diferentes. En el prototipo de Implantik, el profesional señala cuál quiere estudiar y reúne las imágenes que corresponden a ese mismo implante.'
-        : 'An X-ray may show several implants placed years apart. In the Implantik prototype, the clinician marks the implant of interest and brings together the views that correspond to it.',
+        ? 'Miles de diseños, fabricantes y conexiones convierten la identificación de un implante desconocido en un auténtico desafío para el odontólogo.'
+        : 'With thousands of implant designs and a wide range of manufacturers and connections, identifying an unfamiliar implant can be a real challenge for dentists.',
       context: es
-        ? 'Si dispone de una foto de la conexión, también puede asociarla. El proyecto estudia cómo contrastar estas pistas con los catálogos de fabricantes y dejar abiertas las coincidencias que aún no se pueden confirmar.'
-        : 'A photograph of the connection can be added when available. We are exploring how to compare those clues with manufacturer catalogues while leaving uncertain matches open for professional review.',
+        ? 'Con Implantik estamos desarrollando una nueva forma de abordar este problema mediante inteligencia artificial y análisis de imágenes. Nuestro objetivo es transformar la información de una radiografía y de la conexión del implante en posibles coincidencias que el profesional pueda verificar.'
+        : 'With Implantik, we’re developing a new approach that combines artificial intelligence with image analysis. Our goal is to use clues from an X-ray and the implant connection to suggest possible matches for the clinician to verify.',
       link: es ? 'Consultar sobre Implantik' : 'Ask about Implantik'
     },
     {
       id: 'dermik', name: 'Dermik', logo: null, url: null,
       status: es ? 'Investigación' : 'Research',
-      title: es ? '¿Cuánto ha cambiado el contorno del rostro?' : 'How has the contour of a face changed?',
+      title: es ? 'El rostro cambia en tres dimensiones. Queremos medirlo así.' : 'Faces change in three dimensions. We want to measure those changes in all three.',
       text: es
-        ? 'Dos fotos tomadas con una expresión o un ángulo distintos pueden ser difíciles de comparar. Dermik explora el uso del móvil para registrar la superficie del rostro en tres dimensiones antes y después de un tratamiento estético.'
-        : 'A small change in expression or camera angle can make two photographs difficult to compare. Dermik explores using a phone to capture the surface of the face in three dimensions before and after an aesthetic treatment.',
+        ? 'Exploramos una nueva frontera de la medicina estética. La posibilidad de convertir un teléfono móvil en una herramienta de análisis facial tridimensional.'
+        : 'We’re exploring a new frontier in aesthetic medicine by investigating how a smartphone could become a tool for 3D facial analysis.',
       context: es
-        ? 'Queremos estudiar cómo varían el volumen y la profundidad de los surcos con el tiempo. La primera pregunta es cuánto cambia la lectura al repetir la captura de un mismo rostro en las mismas condiciones.'
-        : 'We want to study changes in facial volume and the depth of folds over time. Our first question is how much a reading varies when we scan the same face twice under the same conditions.',
+        ? 'Con Dermik investigamos cómo cuantificar los cambios de volumen, la profundidad de los surcos y la evolución del contorno facial para avanzar hacia una valoración más objetiva y personalizada de los tratamientos estéticos.'
+        : 'With Dermik, we’re researching how to measure changes in facial volume, the depth of facial folds and the contours of the face over time. Our aim is a more objective assessment of aesthetic treatments, tailored to each patient.',
       link: es ? 'Consultar sobre Dermik' : 'Ask about Dermik'
     }
   ]

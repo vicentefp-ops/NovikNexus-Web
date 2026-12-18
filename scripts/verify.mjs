@@ -232,6 +232,11 @@ try {
        const data=JSON.parse(await find('script[type="application/ld+json"]').textContent())
        const entry=data['@graph'][2]
        assert.equal(entry.mainEntity.itemListElement.length,5)
+       const descriptions=await find('article .story').evaluateAll(stories=>stories.map(story=>
+          story.querySelector('.caption span').textContent+'. '+[...story.querySelectorAll('p')].map(p=>p.textContent).join(' ')))
+       assert.deepEqual(entry.mainEntity.itemListElement.map(item=>item.description),descriptions)
+       const overview=readFileSync('dist/llms.txt','utf8')
+       for(const description of descriptions)assert(overview.includes(description))
        assert.equal(entry.headline,(await find('h1').textContent()).trim())
        assert.deepEqual(entry.citation,await find('a.honour').evaluateAll(as=>as.map(a=>a.href)))
        assert.deepEqual(entry.hasPart.mainEntity.map(q=>[q.name,q.acceptedAnswer.text]),

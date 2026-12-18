@@ -78,8 +78,8 @@ export default function App({lang}:{lang:Language}) {
       <section className="wrap products" id="ecosystem">
         <div className="portfolio-heading arrive">
           <p className="label">{t('Products & research','Productos e investigación')}</p>
-          <h2>{t('Five stories','Cinco historias')} <em>{t('from the clinic.','de consulta.')}</em></h2>
-          <p>{t('From the first medication review to a follow-up scan, each project began with a problem someone faced in practice.','Desde la revisión de la medicación hasta el seguimiento de un rostro en 3D, cada proyecto nace de una dificultad concreta en consulta.')}</p>
+          <h2>{t('Five projects.','Cinco proyectos.')} <em>{t('One ambition.','Una misma ambición.')}</em></h2>
+          <p>{t('We want to bring artificial intelligence to the questions that still need answers. From patient safety to 3D facial analysis, each of our projects explores a new way to transform clinical practice.','Llevar la inteligencia artificial allí donde todavía quedan preguntas por responder. Desde la seguridad clínica hasta el análisis facial en tres dimensiones, cada uno de nuestros proyectos explora una nueva posibilidad de transformar la práctica profesional.')}</p>
         </div>
         <div className="grid">
           {tools.map((p,i)=><article key={p.id} id={p.id}>
