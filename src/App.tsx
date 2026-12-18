@@ -1,3 +1,4 @@
+import Awards from './components/Awards'
 import International from './components/International'
 import { base, email, phone, pages, products, type Language } from './content'
 import CookieConsent from './components/CookieConsent'
@@ -29,7 +30,7 @@ export default function App({lang}:{lang:Language}) {
         <Logo lang={lang}/>
         <nav id="menu" aria-label={t('Main navigation','Navegación principal')}>
           <a href="#ecosystem">{t('Products','Productos')}</a>
-          <a href="#about">{t('Company','Empresa')}</a>
+          <a href="#about">{t('Awards','Premios')}</a>
           <a href="#international">{t('Countries','Países')}</a>
           <a href="#questions">{t('Questions','Preguntas')}</a>
           <a className="mobile-contact" href="#contact">{contact}</a>
@@ -58,7 +59,7 @@ export default function App({lang}:{lang:Language}) {
           <div className="lead">
             <p className="label"><i className="ruler" aria-hidden="true"/>{t('Dental software','Software dental')}</p>
             <h1>{t('Millimetre','Milímetro')}<br/><em>{t('by millimetre','a milímetro')}<span>.</span></em></h1>
-            <p>{t('At Novik Nexus, we build software around the things we notice in our own dental practice in Murcia. An extra millimetre of probing depth. A subtle shift in tooth colour.','Un milímetro más de sondaje. Un matiz en el color de un diente. En Novik Nexus hacemos software a partir de lo que vemos cada día en nuestra consulta de Murcia.')}</p>
+            <p>{t('An extra millimetre of probing depth. A subtle shift in tooth colour. In Murcia, Novik Nexus develops software to help dental teams track those changes.','Un milímetro más de sondaje. Un matiz en el color de un diente. En Murcia, Novik Nexus desarrolla software para que los equipos de odontología puedan seguir esos cambios visita a visita.')}</p>
             <a href="#ecosystem" className="primary">{t('Explore our products','Explorar productos')} <Arrow direction="down"/></a>
           </div>
           <button className="play" data-play={t('Play video','Reproducir vídeo')} data-pause={t('Pause video','Pausar vídeo')} aria-label={t('Play video','Reproducir vídeo')} hidden>
@@ -101,27 +102,7 @@ export default function App({lang}:{lang:Language}) {
           </article>)}
         </div>
       </section>
-      <section className="company" id="about">
-        <div className="wrap">
-          <figure>
-            <img src="/vicente-ferrer.webp" alt="Vicente Ferrer Pérez" width="1081" height="1455" loading="lazy"/>
-            <figcaption>Dr. Vicente Ferrer Pérez <span>Alcantarilla · Murcia</span></figcaption>
-          </figure>
-          <div className="column arrive">
-            <p className="label">{t('Our story','Nuestra historia')}</p>
-            <h2 id="vision">{t('It started','La idea surgió')} <em>{t('at Clínica Ferrer.','en el sillón.')}</em></h2>
-            <p>{page.intro}</p>
-            <p>{t('At Clínica Ferrer, we used to stop after every few measurements to write the numbers down. If a colleague was free, we would call them out instead.','En Clínica Ferrer nos encontrábamos con una situación muy cotidiana. Con las dos manos ocupadas durante el sondaje, para anotar cada cifra había que parar o pedirle a alguien que la escribiera.')}</p>
-            <p>{t('Dr Vicente Ferrer Pérez and his team built PerioVox so they could dictate those numbers straight into the chart. Clínica Ferrer was the first practice to use it.','El Dr. Vicente Ferrer Pérez y su equipo desarrollaron PerioVox para poder dictar esas cifras sin soltar la sonda. La primera clínica en utilizarlo fue la misma en la que surgió la idea.')}</p>
-            <a className="more" href={t('https://clinicaferrer.com/en/equipo-y-clinica/dr-vicente-ferrer','https://clinicaferrer.com/es/equipo-y-clinica/dr-vicente-ferrer')}>{t('Meet Dr Ferrer','Conocer al Dr. Ferrer')} <Arrow/></a>
-          </div>
-          <div id="traction" className="distinction arrive">
-            <span>2025</span>
-            <p>{t('Gaceta Dental recognised Novik with its award for Best Technological Advancement.','Novik recibió el Premio al Mejor Avance Tecnológico en la 28.ª edición de los Premios Gaceta Dental.')}</p>
-            <a className="more" href="https://gacetadental.com/2025/09/mas-de-300-profesionales-celebraron-excelencia-odontologica-28-premios-gaceta-dental/">{t('Read the announcement (ES)','Ver el fallo del jurado')} <Arrow/></a>
-          </div>
-        </div>
-      </section>
+      <Awards lang={lang}/>
       <International lang={lang}/>
       <section className="wrap questions" id="questions">
         <h2 className="arrive">{t('Questions','Preguntas')}<em>.</em></h2>

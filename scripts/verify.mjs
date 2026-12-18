@@ -18,6 +18,12 @@ for(const path of files) {
   assert.equal((html.match(/<h1\b/g)||[]).length,1)
   if(path.endsWith('/')) assert(html.includes(expected))
   else assert(!html.includes(measurement))
+  if(path.endsWith('/')){
+    assert(html.includes('https://www.dentalshowbcn.com/awards/'))
+    assert(html.includes('Gaceta Dental') && html.includes('Fundació SCOE'))
+    assert(html.includes(path==='/'?'Finalist':'Finalista'))
+    assert(!/One tooth|Un mismo diente|<figcaption|<figure|data-country=/.test(html))
+  }
 }
 console.log('Parsed all six documents. Production measurement snippet preserved.')
 const browser=await engine.launch(engine===chromium?{channel:'chrome'}:{})
@@ -96,19 +102,42 @@ async function verifyMotion() {
     await page.waitForTimeout(500)
     assert(before!==await canvas.evaluate(e=>e.toDataURL()),id+' should move')
   }
-  const globe=page.locator('#international canvas')
-  await globe.evaluate(center)
-  for(const [index,num] of [[1,'8'],[2,'11'],[0,'11']]){
-    const button=page.locator('[data-country="'+index+'"]')
-    const before=await globe.evaluate(e=>e.toDataURL())
-    await button.click()
-    assert.equal(await button.getAttribute('aria-pressed'),'true')
-    assert.equal(await page.locator('.notation:not([hidden]) strong').innerText(),num)
-    await page.waitForTimeout(550)
-    assert(before!==await globe.evaluate(e=>e.toDataURL()))
+const area=page.locator('#international')
+  const globe=area.locator('canvas')
+  const codes=await area.locator('li[data-iso]').evaluateAll(nodes=>nodes.map(n=>n.dataset.iso).sort())
+  assert.equal(codes.length,33)
+  assert.equal(codes.join(' '),'AR AU BG BR BY CA CL CN CO DO EG ES FR GB GR HU IL IQ IT MX MY NL NZ PE PT SA SI SK TH TR US YE ZA')
+  assert.equal(await page.locator('#reach-title strong').innerText(),'33')
+  assert(await area.evaluate(el=>el.classList.contains('scrub')))
+  const scrollToRegion=async i=>{
+    await area.evaluate((el,progress)=>{
+      const stage=el.firstElementChild
+      const start=scrollY+el.getBoundingClientRect().top-parseFloat(getComputedStyle(stage).top)
+      window.scrollTo({top:start+(el.offsetHeight-stage.offsetHeight)*progress/4,behavior:'instant'})
+    },i)
+    await page.waitForSelector('[data-region="'+i+'"][aria-pressed=true]')
+    await page.waitForTimeout(100)
   }
+  let prev=''
+  for(const index of [0,1,2,3,4,3,2,1,0]){
+    await scrollToRegion(index)
+    const snapshot=await globe.evaluate(e=>e.toDataURL())
+    assert(prev!==snapshot)
+    prev=snapshot
+    const box=await globe.boundingBox()
+    assert(box.x>=-1 && box.x+box.width<=391 && box.y>65 && box.y+box.height<844)
+    const panel=area.locator('[data-panel]:not([hidden])')
+    assert.equal(await panel.locator('li').count(),[9,12,2,8,2][index])
+    assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
+  }
+  await area.locator('[data-region="2"]').click()
+  await page.waitForSelector('[data-region="2"][aria-pressed=true]')
+  await page.waitForTimeout(650)
+  await area.locator('.skip-atlas').click()
+  await page.waitForURL('**/#questions')
   await page.close()
-  console.log('Both marks, all five animations, replay and country examples OK')
+  console.log('Both marks, all five animations, 33 country markers and reversible scroll OK')
+
 }
 try {
  await verifyMotion()
@@ -170,6 +199,10 @@ try {
     if(policy==='reduce'){
       assert(await page.locator('.replay').first().isHidden())
       assert.equal(await page.locator('.moving').count(),0)
+      assert.equal(await page.locator('.scrub').count(),0)
+      await page.locator('[data-region="4"]').evaluate(el=>el.click())
+      assert.equal(await page.locator('[data-panel="4"] li').count(),2)
+      assert(await page.locator('[data-panel="4"]').isVisible())
     }
     await page.click('#consent [data-choice=yes]')
     await page.click('.play')
@@ -191,6 +224,8 @@ try {
        assert(!await page.evaluate(()=>document.body.scrollWidth>innerWidth),path+' overflow at '+width)
        if(!path.endsWith('/'))continue
        assert.equal(await find('article').count(),5)
+       assert.equal(await find('#international li:visible').count(),33)
+       assert.equal(await find('.honour').count(),2)
        assert.equal(await find('details').count(),6)
        const data=JSON.parse(await find('script[type="application/ld+json"]').textContent())
        assert.equal(data['@graph'][2].mainEntity.itemListElement.length,5)

@@ -6,7 +6,7 @@
 
 Novik Nexus is a dental software company based in Alcantarilla, Spain. We work with dental teams internationally.
 
-[International examples](https://noviknexus.com/#international) compare FDI and Universal tooth numbers in Spain, the United States and France.
+[International reach](https://noviknexus.com/#international) · Novik and PerioVox together have registered professionals in 33 countries as of December 2026.
 
 - [Novik](https://novik.ai/) — Open beta. Before a procedure, a dentist brings together a de-identified medical history, current medications and the proposed treatment. Novik organises this information and highlights potential risks for review.
 - [PerioVox](https://periovox.ai/) — Free access. One hand holds the mirror. The other holds the probe. With PerioVox, clinicians can say each pocket depth aloud and watch the periodontal chart fill in on screen without putting down their instruments.
@@ -20,7 +20,7 @@ Novik Nexus is a dental software company based in Alcantarilla, Spain. We work w
 
 Novik Nexus es una empresa de software dental con sede en Alcantarilla, Murcia. Trabajamos con equipos de odontología de distintos países.
 
-[Los ejemplos por país](https://noviknexus.com/es/#international) comparan la numeración dental FDI y Universal en España, Estados Unidos y Francia.
+[Alcance internacional](https://noviknexus.com/es/#international) · En diciembre de 2026, Novik y PerioVox suman profesionales registrados en 33 países.
 
 - [Novik](https://novik.ai/es) — Beta abierta. Antes de una intervención, el odontólogo reúne los antecedentes sin datos identificativos, la medicación actual y el procedimiento previsto. Novik organiza esta información y señala posibles riesgos para su revisión.
 - [PerioVox](https://periovox.ai/es/) — Acceso gratuito. Una mano sostiene el espejo. La otra, la sonda. Con PerioVox el profesional dicta las profundidades y ve cómo se completa el periodontograma en el navegador, sin tener que soltar el instrumental para teclear.

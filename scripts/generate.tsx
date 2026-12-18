@@ -3,6 +3,7 @@ import {renderToStaticMarkup as render} from 'react-dom/server'
 import {mkdirSync,readFileSync,writeFileSync,copyFileSync} from 'node:fs'
 import {base, brand, origin, email, phone, pages, products, type Language} from '../src/content'
 import App from '../src/App'
+import {totalCountries} from '../src/reach'
 import {Study} from '../src/components/Study'
 
 function translatedDocument(content:string,lang:Language) {
@@ -113,8 +114,8 @@ const overview=locales.map(lang=>[
   '## [Novik Nexus · '+(lang==='en'?'English':'Español')+']('+url(lang)+')',
   pages[lang].intro,
   lang==='en'
-    ? '[International examples]('+url(lang)+'#international) compare FDI and Universal tooth numbers in Spain, the United States and France.'
-    : '[Los ejemplos por país]('+url(lang)+'#international) comparan la numeración dental FDI y Universal en España, Estados Unidos y Francia.',
+    ? '[International reach]('+url(lang)+'#international) · Novik and PerioVox together have registered professionals in '+totalCountries+' countries as of December 2026.'
+    : '[Alcance internacional]('+url(lang)+'#international) · En diciembre de 2026, Novik y PerioVox suman profesionales registrados en '+totalCountries+' países.',
   products(lang).map(p=>'- ['+p.name+']('+(p.url??url(lang)+'#'+p.id)+') — '+p.status+'. '+p.text).join('\n'),
   '[Privacy / Privacidad]('+url(lang,legal[0])+') · [Terms / Términos]('+url(lang,legal[1])+')'
 ].join('\n\n'))

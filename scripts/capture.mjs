@@ -27,15 +27,15 @@ try{
    const hideHeader=await page.addStyleTag({content:'header,.skip{visibility:hidden}'})
    for(const id of ['about','international']){
     await page.locator('#'+id).evaluate(e=>e.scrollIntoView({behavior:'instant',block:'center'}))
-    await page.waitForFunction(()=>document.querySelector('#about img').complete)
     await page.waitForTimeout(1550)
-    await page.locator('#'+id).screenshot({path:out+name+'-'+id+'.jpg',quality:92})
+    await page.locator(id==='about'?'#about':'.atlas-stage').screenshot({path:out+name+'-'+id+'.jpg',quality:92})
    }
    await hideHeader.evaluate(el=>el.remove())
    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))
    await page.addStyleTag({content:'.study{animation:none!important}'})
    await page.waitForTimeout(650)
    await page.screenshot({path:out+name+'-full.jpg',quality:91,fullPage:true})
+   if(process.argv.includes('--review-only')){await page.close();continue}
    await page.setViewportSize({width:1200,height:630})
    await page.emulateMedia({reducedMotion:'reduce'})
    await page.addStyleTag({content:`
