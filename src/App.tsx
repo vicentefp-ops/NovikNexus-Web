@@ -1,3 +1,4 @@
+import International from './components/International'
 import { base, email, phone, pages, products, type Language } from './content'
 import CookieConsent from './components/CookieConsent'
 
@@ -7,7 +8,7 @@ function Arrow({direction='diagonal'}:{direction?:'down'|'up'|'diagonal'}) {
 
 function Logo({lang}:{lang:Language}) {
   return <a className="logo" href="#home" aria-label={lang==='es'?'Novik Nexus · Inicio':'Novik Nexus · Home'}>
-    <span><img src="/NNLogo3.png" width="696" height="486" alt=""/></span>Novik <b>Nexus</b>
+    <span><img src="/NNLogo3.png" width="696" height="486" alt=""/><img src="/NNLogo3.png" width="696" height="486" alt=""/></span>Novik <b>Nexus</b>
   </a>
 }
 
@@ -19,8 +20,8 @@ export default function App({lang}:{lang:Language}) {
   return <>
     <a className="skip" href="#main">{t('Skip to content','Saltar al contenido')}</a>
     <svg aria-hidden="true" width="0" height="0" style={{position:'absolute'}}>
-      <defs><filter id="night-mark" colorInterpolationFilters="sRGB">
-        <feColorMatrix type="matrix" values="0 -1 0 0 1 -1.35 .35 0 0 1 -1.32 .32 0 0 1 0 0 0 1 0"/>
+      <defs><filter id="garnet" colorInterpolationFilters="sRGB">
+        <feColorMatrix type="matrix" values="0 0 0 0 .501961  0 0 0 0 0  0 0 0 0 .12549  0 -1.15 0 0 1.15"/>
       </filter></defs>
     </svg>
     <header>
@@ -29,6 +30,7 @@ export default function App({lang}:{lang:Language}) {
         <nav id="menu" aria-label={t('Main navigation','Navegación principal')}>
           <a href="#ecosystem">{t('Products','Productos')}</a>
           <a href="#about">{t('Company','Empresa')}</a>
+          <a href="#international">{t('Countries','Países')}</a>
           <a href="#questions">{t('Questions','Preguntas')}</a>
           <a className="mobile-contact" href="#contact">{contact}</a>
         </nav>
@@ -42,6 +44,7 @@ export default function App({lang}:{lang:Language}) {
           <button id="toggle" hidden aria-label={t('Menu','Menú')} aria-controls="menu" aria-expanded="false"><i/><i/></button>
         </div>
       </div>
+      <i className="reading" aria-hidden="true"/>
     </header>
     <main id="main">
       <section id="home">
@@ -53,9 +56,9 @@ export default function App({lang}:{lang:Language}) {
         </div>
         <div className="wrap hero">
           <div className="lead">
-            <p className="label">{t('Dental software','Software dental')}</p>
-            <h1>{t('Dentistry,','Odontología,')}<br/><em>{t('up close','de cerca')}<span>.</span></em></h1>
-            <p>{t('At Novik Nexus, we build software for the details that shape a dental visit, from a medication list to a single probing depth.','En Novik Nexus creamos software para los detalles que importan en consulta, desde la lista de medicamentos hasta un milímetro de sondaje.')}</p>
+            <p className="label"><i className="ruler" aria-hidden="true"/>{t('Dental software','Software dental')}</p>
+            <h1>{t('Millimetre','Milímetro')}<br/><em>{t('by millimetre','a milímetro')}<span>.</span></em></h1>
+            <p>{t('At Novik Nexus, we build software around the things we notice in our own dental practice in Murcia. An extra millimetre of probing depth. A subtle shift in tooth colour.','Un milímetro más de sondaje. Un matiz en el color de un diente. En Novik Nexus hacemos software a partir de lo que vemos cada día en nuestra consulta de Murcia.')}</p>
             <a href="#ecosystem" className="primary">{t('Explore our products','Explorar productos')} <Arrow direction="down"/></a>
           </div>
           <button className="play" data-play={t('Play video','Reproducir vídeo')} data-pause={t('Pause video','Pausar vídeo')} aria-label={t('Play video','Reproducir vídeo')} hidden>
@@ -72,39 +75,60 @@ export default function App({lang}:{lang:Language}) {
         </nav>
       </section>
       <section className="wrap products" id="ecosystem">
-        <p className="label">{t('Our products','Productos')}</p>
-        <h2>{t('The details of','Los detalles de')} <em>{t('daily practice.','la consulta.')}</em></h2>
+        <div className="portfolio-heading arrive">
+          <p className="label">{t('Products & research','Productos e investigación')}</p>
+          <h2>{t('Five stories','Cinco historias')} <em>{t('from the clinic.','de consulta.')}</em></h2>
+          <p>{t('From the first medication review to a follow-up scan, each project began with a problem someone faced in practice.','Desde la revisión de la medicación hasta el seguimiento de un rostro en 3D, cada proyecto nace de una dificultad concreta en consulta.')}</p>
+        </div>
         <div className="grid">
           {tools.map((p,i)=><article key={p.id} id={p.id}>
             <div className="print">
-              <span aria-hidden="true">0{i+1} / 04</span>
+              <span aria-hidden="true">0{i+1} / 0{tools.length}</span>
               <img className="study" src={'/'+p.id+'.svg'} alt="" width="640" height="380" loading="lazy"/>
-              <img alt="" loading="lazy" src={p.logo}/>
+              <canvas aria-hidden="true" className="study" width="640" height="380"/>
+              <button type="button" className="replay" hidden aria-label={t('Replay animation for ','Repetir animación de ')+p.name}>
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>
+              </button>
+              {p.logo?<img className="product-logo" alt="" loading="lazy" src={p.logo}/>:<b className="research-name">Dermik</b>}
             </div>
-            <div className="caption"><h3>{p.name}</h3><span>{p.status}</span></div>
-            <h4>{p.title}</h4>
-            <p>{p.text}</p>
-            <a className="more" href={p.url??('mailto:'+email+'?subject=Implantik')}>{p.link} <Arrow/></a>
+            <div className="story arrive">
+              <div className="caption"><h3>{p.name}</h3><span>{p.status}</span></div>
+              <h4>{p.title}</h4>
+              <p>{p.text}</p>
+              <p>{p.context}</p>
+              <a className="more" href={p.url??('mailto:'+email+'?subject='+p.name)}>{p.link} <Arrow/></a>
+            </div>
           </article>)}
         </div>
       </section>
       <section className="company" id="about">
         <div className="wrap">
-          <p className="label">{t('The company','La empresa')}</p>
-          <h2 id="vision">{t('A lot happens between','Entre abrir la historia y cerrar la consulta')} <em>{t('hello and goodbye.','pasan muchas cosas.')}</em></h2>
-          <div className="column" id="traction">
+          <figure>
+            <img src="/vicente-ferrer.webp" alt="Vicente Ferrer Pérez" width="1081" height="1455" loading="lazy"/>
+            <figcaption>Dr. Vicente Ferrer Pérez <span>Alcantarilla · Murcia</span></figcaption>
+          </figure>
+          <div className="column arrive">
+            <p className="label">{t('Our story','Nuestra historia')}</p>
+            <h2 id="vision">{t('It started','La idea surgió')} <em>{t('at Clínica Ferrer.','en el sillón.')}</em></h2>
             <p>{page.intro}</p>
-            <p>{t('A dentist is about to prescribe. A hygienist has both hands occupied. Someone wants to know what changed since their last visit. These are the moments we design for.','Un dentista va a prescribir un fármaco. Una higienista tiene las dos manos ocupadas. Alguien quiere saber qué ha cambiado desde su última visita. Diseñamos nuestras herramientas pensando en esos momentos.')}</p>
-            <p>{t('Our role is to make the details easier to find, record and compare. Clinical judgement stays with the professional.','Queremos que sea más sencillo encontrar, registrar y comparar la información. El criterio clínico sigue en manos del profesional.')}</p>
+            <p>{t('At Clínica Ferrer, we used to stop after every few measurements to write the numbers down. If a colleague was free, we would call them out instead.','En Clínica Ferrer nos encontrábamos con una situación muy cotidiana. Con las dos manos ocupadas durante el sondaje, para anotar cada cifra había que parar o pedirle a alguien que la escribiera.')}</p>
+            <p>{t('Dr Vicente Ferrer Pérez and his team built PerioVox so they could dictate those numbers straight into the chart. Clínica Ferrer was the first practice to use it.','El Dr. Vicente Ferrer Pérez y su equipo desarrollaron PerioVox para poder dictar esas cifras sin soltar la sonda. La primera clínica en utilizarlo fue la misma en la que surgió la idea.')}</p>
+            <a className="more" href={t('https://clinicaferrer.com/en/equipo-y-clinica/dr-vicente-ferrer','https://clinicaferrer.com/es/equipo-y-clinica/dr-vicente-ferrer')}>{t('Meet Dr Ferrer','Conocer al Dr. Ferrer')} <Arrow/></a>
+          </div>
+          <div id="traction" className="distinction arrive">
+            <span>2025</span>
+            <p>{t('Gaceta Dental recognised Novik with its award for Best Technological Advancement.','Novik recibió el Premio al Mejor Avance Tecnológico en la 28.ª edición de los Premios Gaceta Dental.')}</p>
+            <a className="more" href="https://gacetadental.com/2025/09/mas-de-300-profesionales-celebraron-excelencia-odontologica-28-premios-gaceta-dental/">{t('Read the announcement (ES)','Ver el fallo del jurado')} <Arrow/></a>
           </div>
         </div>
       </section>
+      <International lang={lang}/>
       <section className="wrap questions" id="questions">
-        <h2>{t('Questions','Preguntas')}<em>.</em></h2>
+        <h2 className="arrive">{t('Questions','Preguntas')}<em>.</em></h2>
         <div>{page.questions.map(([q,a])=><details key={q}><summary>{q}<span aria-hidden="true"/></summary><p>{a}</p></details>)}</div>
       </section>
       <section id="contact">
-        <div className="wrap">
+        <div className="wrap arrive">
           <p className="label">{contact}</p>
           <h2>{t('What are you','¿En qué')} <em>{t('working on?','estás trabajando?')}</em></h2>
           <div className="links">

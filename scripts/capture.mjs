@@ -17,13 +17,21 @@ try{
  await page.waitForTimeout(600)
  await page.screenshot({path:out+name+'.jpg',quality:93})
  if(name==='desktop'||name==='mobile'){
-   for(const id of ['novik','periovox','chromic','implantik']){
+   for(const id of ['novik','periovox','chromic','implantik','dermik']){
      const plate=page.locator('#'+id+' .print')
      await plate.evaluate(e=>e.scrollIntoView({behavior:'instant',block:'center'}))
      await plate.evaluate(el=>Promise.all([...el.querySelectorAll('img')].map(img=>img.decode())))
-     await page.waitForTimeout(180)
+     await page.waitForTimeout(680)
      await plate.screenshot({path:out+name+'-'+id+'.jpg',quality:95})
    }
+   const hideHeader=await page.addStyleTag({content:'header,.skip{visibility:hidden}'})
+   for(const id of ['about','international']){
+    await page.locator('#'+id).evaluate(e=>e.scrollIntoView({behavior:'instant',block:'center'}))
+    await page.waitForFunction(()=>document.querySelector('#about img').complete)
+    await page.waitForTimeout(1550)
+    await page.locator('#'+id).screenshot({path:out+name+'-'+id+'.jpg',quality:92})
+   }
+   await hideHeader.evaluate(el=>el.remove())
    await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))
    await page.addStyleTag({content:'.study{animation:none!important}'})
    await page.waitForTimeout(650)
@@ -34,7 +42,7 @@ try{
     .index,.primary,.lead>p:not(.label),.play,#menu,.tools,.film video,footer,.skip{display:none!important}
     header{background:none}.bar{height:146px}.logo{font-size:29px}.logo span{zoom:1.28}
     .hero{height:630px;min-height:0;padding:100px 0 0}.film{bottom:0}
-    h1{font-size:115px!important;margin-top:27px}:lang(es) h1{font-size:99px!important}
+    h1{font-size:92px!important;margin-top:27px}:lang(es) h1{font-size:96px!important}
     .label{font-size:16px}
    `})
    await page.screenshot({path:'public/social-'+(slug?'es':'en')+'.jpg',quality:93})

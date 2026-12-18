@@ -56,7 +56,62 @@ async function signals(page,updates,analytics,advertising){
  assert.deepEqual(queue[0],['consent','default',flags('denied','denied')])
  if(updates)assert.deepEqual(queue.at(-1),['consent','update',flags(advertising,analytics)])
 }
+async function verifyMotion() {
+  const {page}=await create(390)
+  await page.goto(origin+'/es/')
+  await page.click('#consent [data-choice=no]')
+  await page.evaluate(()=>document.fonts.ready)
+  const center=el=>el.scrollIntoView({behavior:'instant',block:'center'})
+  for(const area of ['header','footer']){
+    const logo=page.locator(area+' .logo span')
+    await logo.evaluate(center)
+    const png=await logo.screenshot({type:'png'})
+    const counts=await page.evaluate(async data=>{
+      const img=new Image()
+      img.src='data:image/png;base64,'+data
+      await img.decode()
+      const canvas=document.createElement('canvas')
+      const w=canvas.width=img.width,h=canvas.height=img.height
+      const ctx=canvas.getContext('2d')
+      ctx.drawImage(img,0,0)
+      const pixels=ctx.getImageData(0,0,w,h).data
+      let garnet=0,white=0
+      for(let i=0;i<w*h;i++){
+        const [r,g,b]=pixels.subarray(i*4,i*4+3)
+        if(i%w<w/2 && Math.abs(128-r)<4 && g<5 && Math.abs(32-b)<4)garnet++
+        if(i%w>=w/2 && Math.min(r,g,b)>245)white++
+      }
+      return {garnet,white}
+    },png.toString('base64'))
+    console.log(area,'#800020 / white pixels',counts)
+    assert(counts.garnet>60 && counts.white>60)
+  }
+  for(const id of ['novik','periovox','chromic','implantik','dermik']){
+    const plate=page.locator('#'+id+' .print')
+    await plate.evaluate(center)
+    await page.waitForSelector('#'+id+' .moving')
+    await plate.locator('.replay').click()
+    const canvas=plate.locator('canvas')
+    const before=await canvas.evaluate(e=>e.toDataURL())
+    await page.waitForTimeout(500)
+    assert(before!==await canvas.evaluate(e=>e.toDataURL()),id+' should move')
+  }
+  const globe=page.locator('#international canvas')
+  await globe.evaluate(center)
+  for(const [index,num] of [[1,'8'],[2,'11'],[0,'11']]){
+    const button=page.locator('[data-country="'+index+'"]')
+    const before=await globe.evaluate(e=>e.toDataURL())
+    await button.click()
+    assert.equal(await button.getAttribute('aria-pressed'),'true')
+    assert.equal(await page.locator('.notation:not([hidden]) strong').innerText(),num)
+    await page.waitForTimeout(550)
+    assert(before!==await globe.evaluate(e=>e.toDataURL()))
+  }
+  await page.close()
+  console.log('Both marks, all five animations, replay and country examples OK')
+}
 try {
+ await verifyMotion()
  for(const [path,width] of [['/',1440],['/es/',390]]) {
   const {page,logs}=await create(width)
   await page.goto(origin+path)
@@ -66,7 +121,7 @@ try {
     const v=document.querySelector('video')
     return [v.loop,v.muted,v.playsInline,v.videoWidth,v.duration,v.poster,window.vitals,document.body.scrollWidth]
   })
-  assert.deepEqual(info.slice(0,6),[true,true,true,es?810:1620,10,origin+(es?'/focus-small.webp':'/focus.webp')])
+  assert.deepEqual(info.slice(0,6),[true,true,true,es?810:1620,9,origin+(es?'/focus-small.webp':'/focus.webp')])
   assert.equal(info[7],width)
   console.log(path,info)
   assert.equal(logs.tag,1)
@@ -77,7 +132,7 @@ try {
   await page.waitForFunction(()=>document.querySelector('video').paused)
   await page.click('.play')
   await page.waitForFunction(()=>!document.querySelector('video').paused)
-  await page.evaluate(()=>document.querySelector('video').currentTime=9.83)
+  await page.evaluate(()=>document.querySelector('video').currentTime=8.83)
   await page.waitForFunction(()=>document.querySelector('video').currentTime<2)
   if(es){await page.click('#toggle');await page.click('#menu a[href="#ecosystem"]')}
   else await page.click('.primary')
@@ -112,6 +167,10 @@ try {
     await page.goto(origin+'/es/')
     await page.waitForTimeout(300)
     assert.equal(logs.media,0)
+    if(policy==='reduce'){
+      assert(await page.locator('.replay').first().isHidden())
+      assert.equal(await page.locator('.moving').count(),0)
+    }
     await page.click('#consent [data-choice=yes]')
     await page.click('.play')
     await page.waitForFunction(()=>document.querySelector('video').currentTime>.1)
@@ -131,10 +190,10 @@ try {
        assert.deepEqual(dead,[])
        assert(!await page.evaluate(()=>document.body.scrollWidth>innerWidth),path+' overflow at '+width)
        if(!path.endsWith('/'))continue
-       assert.equal(await find('article').count(),4)
-       assert.equal(await find('details').count(),4)
+       assert.equal(await find('article').count(),5)
+       assert.equal(await find('details').count(),6)
        const data=JSON.parse(await find('script[type="application/ld+json"]').textContent())
-       assert.equal(data['@graph'][2].mainEntity.itemListElement.length,4)
+       assert.equal(data['@graph'][2].mainEntity.itemListElement.length,5)
        for(const el of ['meta[property="og:image"]','meta[name="twitter:image"]'])assert(existsSync(pathFor(new URL(await find(el).getAttribute('content')))))
        await find('summary').first().click()
        assert(await find('details').first().evaluate(e=>e.open))

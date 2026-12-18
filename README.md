@@ -18,6 +18,13 @@ The Vite preview and development servers omit the Google loader. The production 
 - scripts/capture.mjs uses the local preview on port 4179 and Chrome to generate two social cards in public/ and visual review files in output/playwright/. Rebuild after changing social cards.
 - Product references are https://novik.ai/, https://periovox.ai/ and https://chromic.ai/. Chromic uses its own /assets/logo-stacked-vector.svg?v=contrast-2. Implantik uses the supplied original JPEG. Describe Implantik as a project in development until release is confirmed.
 
+## Animation and brand assets
+
+- The Novik Nexus mark reuses the supplied PNG. The inline filter in src/App.tsx applies #800020 to the first N. The second N is white on dark backgrounds. scripts/verify.mjs samples pixels from the displayed header and footer.
+- src/lines.ts defines five illustrations. scripts/generate.tsx renders the still frames as SVG. src/motion.ts uses the same geometry for the finite canvas animations. Dermik is a research project and uses typographic lettering until an official logo is supplied.
+- The globe uses a local point grid derived from [Natural Earth 1:110m land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) in the public domain. The examples demonstrate notation in different countries. Do not treat them as analytics or a list of active markets.
+- The founder portrait is from [Clínica Ferrer](https://clinicaferrer.com/images/dr-ferrer-headshot.webp). The [clinic history](https://clinicaferrer.com/es/tratamientos/periodoncia) and [Gaceta Dental award announcement](https://gacetadental.com/2025/09/mas-de-300-profesionales-celebraron-excelencia-odontologica-28-premios-gaceta-dental/) provide background for the company section.
+
 ## Release
 
 The existing main branch integration builds the site on Vercel. Only dist is served. Keep the primary domain and the www redirect independent from the application build. For an emergency rollback use the previous verified production deployment in the Vercel project. Revert the corresponding Git commit without rewriting history.

@@ -18,3 +18,6 @@ coverage/
 /public/*-LICENSE.txt
 /public/*.html
 /output/
+
+__pycache__/
+/public/dermik.svg

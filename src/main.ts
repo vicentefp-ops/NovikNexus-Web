@@ -1,3 +1,4 @@
+import {startMotion} from './motion'
 const get = <T extends HTMLElement = HTMLElement>(query:string) => document.querySelector<T>(query)!
 const menu = get('#menu')
 const toggle = get<HTMLButtonElement>('#toggle')
@@ -116,4 +117,4 @@ function initialiseFilm(){
   })
 }
 if('IntersectionObserver' in window) initialiseFilm()
-export {}
+startMotion()

@@ -44,7 +44,7 @@ function Head({lang}:{lang:Language}) {
         logo:origin+'/NNLogo3.png',description:intro,email,telephone:'+'+phone,
         address:{'@type':'PostalAddress',addressLocality:'Alcantarilla',addressRegion:'Murcia',addressCountry:'ES'},
         contactPoint:{'@type':'ContactPoint',contactType:'customer service',email,telephone:'+'+phone,availableLanguage:['en','es']},
-        brand:items.map(p=>({'@type':'Brand','@id':origin+'/#brand-'+p.id,name:p.name,logo:origin+p.logo,...(p.url?{url:p.url}:{})}))
+        brand:items.map(p=>({'@type':'Brand','@id':origin+'/#brand-'+p.id,name:p.name,...(p.logo?{logo:origin+p.logo}:{}),...(p.url?{url:p.url}:{})}))
       },
       {'@type':'WebSite','@id':site,name:brand,url:origin+'/',publisher:{'@id':company},inLanguage:locales},
       {'@type':'WebPage','@id':here+'#page',url:here,name:title,description:summary,inLanguage:lang,
@@ -112,6 +112,9 @@ writeFileSync('public/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<url
 const overview=locales.map(lang=>[
   '## [Novik Nexus · '+(lang==='en'?'English':'Español')+']('+url(lang)+')',
   pages[lang].intro,
+  lang==='en'
+    ? '[International examples]('+url(lang)+'#international) compare FDI and Universal tooth numbers in Spain, the United States and France.'
+    : '[Los ejemplos por país]('+url(lang)+'#international) comparan la numeración dental FDI y Universal en España, Estados Unidos y Francia.',
   products(lang).map(p=>'- ['+p.name+']('+(p.url??url(lang)+'#'+p.id)+') — '+p.status+'. '+p.text).join('\n'),
   '[Privacy / Privacidad]('+url(lang,legal[0])+') · [Terms / Términos]('+url(lang,legal[1])+')'
 ].join('\n\n'))
