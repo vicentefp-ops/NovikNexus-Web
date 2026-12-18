@@ -58,60 +58,231 @@ def clear_scan():
     roi=raw[440:690,460:1240]
     roi[:]=roi*(1-a)+patch*a
     return raw
-base=clear_scan()
-b,g,r=cv.split(base)
-# Paint light in face coordinates. Each stripe changes curvature with the feature it traverses.
-skin=ramp((smooth(g,3)-1)/13)
-face=gate(x,453,845,32)*gate(y,8,710,40)
-nose=bell((x-521)/35)*bell((y-360)/68)
-eye=bell((x-590)/53)*bell((y-263)/27)
-cheek=bell((x-660)/47)*bell((y-346)/63)
-matte=face*gate(x,458,832,12)*(.10+.9*skin)*ramp((smooth(r,2)-1)/12)
-matte*=np.clip(.84+.16*(g-smooth(g,3))/14,.4,1.15)
-matte*=gate(y,9,687,50)
+def neutral_portrait(raw):
+    # Recover the unlit portrait once before projecting either moving plane.
+    # Work in native output pixels. Landmarks run along the face, not the frame.
+    img=raw.copy()
+    yy,xx=np.mgrid[:1260,610:905].astype('float32')
+    center=line(yy,[(0,711),(32,723),(62,750),(82,760),(110,763),(147,726),
+        (169,727),(198,746),(232,755),(277,763),(317,769),(342,775),(379,785),
+        (407,791),(431,788),(463,782),(492,777),(520,773),(590,773),(659,772),
+        (777,775),(821,775),(899,767),(948,762),(977,754),(993,746),(1012,735),(1030,707)])
+    roi=img[:1260,610:905]
+    original=roi.copy()
+    def sample(im,xx,yy):return cv.remap(im,xx-610,yy,cv.INTER_CUBIC,borderMode=cv.BORDER_REFLECT)
+    def mix(a,b,mask):
+        w=ramp(mask)
+        return a+((w*w*(3-2*w))[:,:,None])*(b-a)
+    def band(y0,y1,s=10):return gate(yy,y0,y1,s)
+    def skin_blend(cx,half,slope):
+        u=xx-cx
+        # Interpolate low-frequency colour from outside the laser's spill,
+        # following the direction of local features and facial contours.
+        low=smooth(original,2.1)
+        w=ramp(.5+.5*u/half)
+        delta=half+4
+        travel_left=-delta-u*.7
+        travel_right=delta-u*.7
+        left=sample(low,xx+travel_left,yy+travel_left*slope)
+        right=sample(low,xx+travel_right,yy+travel_right*slope)
+        value=left+(right-left)*w[:,:,None]
+        # Reflectance detail is present in all three channels. Avoid transferring
+        # the saturated red component, including the two lower edges of the beam.
+        grain=original-low
+        scale=band(387,471)+band(500,528)
+        luma=(grain[:,:,1]*.7+grain[:,:,0]*.3)*(.47+scale*.42)
+        tex=sample(grain,xx+half*2.35+np.cos(yy/31)*4,yy-3)
+        value+=tex*(.88-.68*scale)[:,:,None]+luma[:,:,None]
+        return value
+    half=line(yy,[(0,30),(109,36),(132,39),(195,33),(372,28),(420,28),
+        (450,41),(483,32),(495,28),(526,41),(620,38),(672,34),(753,26),(947,24),(1017,16)])
+    slope=line(yy,[(0,0),(110,0),(168,-.26),(204,0),(377,0),(408,-.14),(425,-.15),
+        (446,-.04),(469,.16),(490,.15),(502,-.17),(522,-.28),(567,-.35),(651,-.06),
+        (852,-.13),(946,-.24),(1000,-.52),(1030,-.52)])
+    replacement=skin_blend(center,half,slope)
+    # Under the jaw the two parts of the beam are optically discontinuous.
+    chin=line(xx,[(612,1032),(643,1030),(680,1027),(703,1021),(728,1013),
+                  (746,1006),(768,993),(799,975),(846,944),(903,899)])
+    face_mask=ramp((half-abs(xx-center))/12)*ramp((chin+1-yy)/2.3)
+    roi[:]=mix(original,replacement,face_mask)
+    # Hair retains its own luminance, with the original red sheen removed.
+    neutral=original[:,:,1]
+    hair=cv.merge((neutral*.85,neutral,neutral*1.25))
+    roi[:]=mix(roi,hair,band(-15,163,15)*gate(xx,680,810,18))
+    # A steeper gradient preserves the shadow cast under the jaw.
+    u=xx-677-(yy-1030)*.021
+    k=ramp((u+20)/49)
+    k=k*k*(3-2*k)
+    fine=original-smooth(original,1.8)
+    neck_tone=sample(smooth(original,1.5),xx+40-.6*u,yy-3-.25*(40-.6*u))*k[:,:,None]
+    neck_tone+=sample(fine,xx+63,yy+11)*k[:,:,None]
+    neck_tone+=np.array([2,2,2],np.float32)
+    roi[:]=mix(roi,neck_tone,ramp((yy-chin+.5)/2.6)*ramp((35-abs(u))/13)*ramp((1245-yy)/67))
+# Resolve the original pupil and sclera independently. Keep the limbus curved
+    # and keep the tiny corneal reflection fixed on the eyeball during closure.
+    eye_top,eye_base=eyelids(xx)
+    limbus=np.sqrt(((xx-748)/26)**2+((yy-486)/26)**2)
+    soft=smooth(original,1.3)
+    detail=original-soft
+    exposure=ramp((yy-eye_top)/7.0)*ramp((eye_base+5-yy)/8.)
+    sclera=(.66+.34*exposure)*(1-.55*ramp((xx-779)/32))
+    white=cv.merge((sclera*85,sclera*94,sclera*115))
+    white+=sample(detail,xx+29,yy-3)*.65
+    iris=sample(roi,1496-xx,yy+1)*.84
+    pupil=bell((xx-753)/13)*bell((yy-486)/15)
+    iris*=((1-.85*pupil)*(.30+.70*ramp((yy-eye_top)/11)))[:,:,None]
+    iris+=np.array([2,4,6],np.float32)*ramp((limbus-.25)*2)[:,:,None]
+    eye_patch=mix(iris,white,ramp((limbus-.951)/.108))
+    eye_patch+=np.array([182,188,191],np.float32)*(bell((xx-771.5)/1.9)*bell((yy-487.7)/1.07))[:,:,None]
+    aperture=gate(xx,751,810,13)*ramp((yy-eye_top+1.5)/4)*ramp((eye_base+2-yy)/4)
+    roi[:]=mix(roi,eye_patch,aperture)
+    # Reconnect the fold just above the upper eyelid and the shadow of the lashes.
+    crease=eye_top-9.2+1.9*bell((xx-775)/22)
+    roi*=(1-(.63*bell((yy-crease)/2.35)+.49*bell((yy-eye_top+.6)/2.9))*gate(xx,737,810,15))[:,:,None]
+    # Remove scattered red along the original shadow transition and jaw rim.
+    tint=bell((xx-730)/18)*bell((yy-565)/62)
+    roi[:,:,1]+=tint*19
+    roi[:,:,0]+=tint*15
+    roi[:,:,2]+=tint*3
+    shadow=band(392,495,39)*gate(xx,610,780,36)*ramp((roi[:,:,2]-roi[:,:,1]-22)/45)
+    roi[:,:,2]-=shadow*33
+    edge=gate(xx,627,792,31)*ramp((7-abs(yy-chin))/4)
+    roi[:,:,2]=roi[:,:,2]*(1-edge)+(roi[:,:,1]*1.19+7)*edge
+    return np.clip(img,0,255)
+
+def eyelids(xx):
+    top=line(xx,[(683,512),(692,504),(700,488),(712,477),(720,474),(737,472),
+        (750,473),(765,475),(778,478),(793,483),(812,491),(827,498),(849,508)])
+    lower=line(xx,[(683,512),(692,510),(708,507),(724,507),(738,508),
+        (755,507),(770,505),(788,502),(802,499),(817,498),(827,499),(849,508)])
+    return top,lower
+
+base=neutral_portrait(clear_scan())
+# Upper eyelid sweeps over a fixed eyeball. The lower lid lifts only slightly.
+# The eyelashes, fold and skin move at different speeds over the cornea.
+def blink(frame,closure):
+    if closure<=0:return
+    top,left=424,649
+    roi=frame[top:567,left:880]
+    yy,xx=np.mgrid[top:567,left:880].astype('float32')
+    upper,lower=eyelids(xx)
+    zone=gate(xx,682,847,24)
+    width=np.maximum(0,lower-upper)
+    closed=lower-.10*width+2.35*bell((xx-755)/42)
+    edge=upper+closure*(closed-upper)
+    u=closure*zone
+    # The crease unfolds as the upper lid descends.
+    travel=u*np.maximum(0,closed-upper)
+    q=ramp((yy-440)/np.maximum(2,edge-440))
+    follow=q**1.48
+    source_y=yy-travel*follow
+    lid=cv.remap(base,xx-u*1.35,source_y,cv.INTER_CUBIC)
+    # Reveal the skin of the fold below the upper lid crease.
+    inner=gate(yy-edge,-30.,-.5,5.)*ramp((edge-yy)/5)
+    noise=cv.remap(base,xx+55,yy+108,cv.INTER_LINEAR)
+    texture=noise-smooth(noise,1.3)
+    form=.8*bell((xx-766)/54)+.35*bell((xx-807)/62)
+    tone=18*form*inner*u
+    lid+=texture*(inner*u)[:,:,None]*.42
+    lid+=cv.merge((tone*.78,tone,tone*1.32))
+    low_shift=(lower-closed)*u*ramp((549-yy)/np.maximum(4,549-lower))
+    bottom=cv.remap(base,xx,yy+low_shift,cv.INTER_CUBIC)
+    low_alpha=ramp((yy-lower+low_shift+1)/2)*u
+    out=roi+(bottom-roi)*low_alpha[:,:,None]
+    # The edge hides the iris rather than rescaling it.
+    cover=ramp((edge+2.7-yy)/3.2)*zone*ramp(closure*14)
+    out+=(lid-out)*cover[:,:,None]
+    lash=bell((yy-edge-1)/2.9)*.74+bell((yy-edge)/6)*.17
+    out*=1-(u*lash)[:,:,None]
+    roi[:]=out
+
+def blink_at(i):
+    # Fast closure, brief contact, gentler opening. Timestamps are not equidistant.
+    for center,delay in [(67,6.2),(183,5.2),(314,6.8)]:
+        dt=i-center
+        p=max(0,1-max(0,abs(dt)-.52)/(3.3 if dt<0 else delay))
+        if p>0:return p*p*(3-2*p)
+    return 0
+
+def breathe(frame,t):
+    # Two independent clavicular arcs. The throat and the shirt move with them.
+    # No movement above the mandibular margin, no camera motion.
+    roi=frame[933:,370:1460]
+    yy,xx=np.mgrid[933:H,370:1460].astype('float32')
+    phase=3*t+.18*math.sin(t)-.23*math.sin(3*t-.42)
+    rise=(.5-.5*math.cos(phase))*(.91+.09*math.cos(t))
+    level=ramp((yy-973)/296)
+    level=level*level*(3-2*level)
+    level*=gate(xx,370,1460,128)
+    collar=bell((xx-1180)/262)+.73*bell((xx-524)/162)
+    drift=level*rise
+    dx=drift*(2.2*np.tanh((xx-850)/115))
+    dy=drift*(2.6+7.5*collar)
+    roi[:]=cv.remap(base,xx-dx,yy+dy,cv.INTER_CUBIC,borderMode=cv.BORDER_REFLECT_101)
+    roi*=1+(drift*.019)[:,:,None]
+# Project two independently moving light planes in face coordinates.
+# The static mask contains no light, so every frame is history independent.
+N=360
+ys,xs=slice(0,1270),slice(484,1216)
+X,Y=x[ys,xs],y[ys,xs]
+B,G,R=cv.split(base[ys,xs])
+vertical=vert[ys,xs]
+horizontal=horiz[ys,xs]
+below=neck[ys,xs]
+surface=gate(X,451,845,32)*gate(Y,8,701,40)
+nose=bell((X-522)/34)*bell((Y-360)/68)
+orbit=bell((X-590)/53)*bell((Y-263)/27)
+cheek=bell((X-660)/47)*bell((Y-346)/63)
+matte=surface*gate(X,458,832,12)*(.13+.87*ramp((smooth(G,3)-1)/13))*ramp((smooth(R,2)-1)/12)
+matte*=np.clip(.84+.16*(G-smooth(G,3))/14,.4,1.15)
+matte*=gate(Y,9,687,50)
+dh_profile=Y-horizontal+12*below*ramp((Y-374)/71)+5*bell((X-534)/45)*bell((Y-450)/40)
+dh_scale=1-.11*nose+.054*orbit+.032*cheek-.07*ramp((X-744)/60)
+vertical_gate=gate(Y,22,674,64)*(1-.6*ramp((94-Y)/25))
+shoulder=ramp((Y-jaw[ys,xs]+1.5)/4)*ramp((Y-433)/94)
+horizontal_gate=ramp((535-Y)/40)
+# Reuse a sampled optical falloff to keep the offline render light.
+d=np.arange(4096,dtype='float32')/32
+beam=.38*bell(d/2.5)+.57*bell(d/6.5)+.25*bell(d/16)+.09*bell(d/31)
+core=bell(d/3.6)
+def index(a):return np.minimum(np.abs(a)*32,4095).astype('int32')
+
 def frame(i):
-    t=math.tau*i/270
-    dx=0
-    dy=147*math.sin(t+.12)-17.6*math.cos(2*t)
-    vx=vert+dx*(1-.23*eye+.09*cheek)
-    dv=x-vx
-    dv=dv*(1-neck)+(x-551-dx*.79)*neck
-    dh=y-horiz-dy*(1-.11*nose+.054*eye+.032*cheek)
-    dh+=.07*dy*ramp((x-744)/60)
-    # The projected plane crosses the bridge before the cheek, then falls
-    # behind the jaw at the neck. Its width narrows in the far field.
-    dh+=12*neck*ramp((y-374)/71)
-    dh+=5*bell((x-534)/45)*bell((y-450)/40)
-    # Laser line spread has a focused centre and soft subsurface scatter.
-    def beam(d):
-        return .34*bell(d/2.5)+.57*bell(d/6.5)+.25*bell(d/16)+.09*bell(d/31)
-    light=(beam(dv)*(.18+.19*math.sin(2*t))+beam(dh)*(1.47+.15*math.cos(t))*ramp((534-y)/35))*matte
-    light+=.38*bell(dv/9)*bell(dh/10)*matte
-    # Hot core glints only where the two projections cross.
-    focus=bell(dv/3.5)*bell(dh/3.5)*matte
-    light+=.42*bell(dh/1.95)*bell(dv/95)*matte
-    # Moving grazing light; the portrait remains a rigid photographic plate.
-    key=1+.125*math.sin(t)*ramp((x-476)/271)+.082*math.sin(2*t)*cheek+.1*bell(dh/58)*matte
-    out=base*key[:,:,None]
-    out[:,:,2]+=bell(dv/9)*matte*(20*np.sin(t*2+y/98))
-    out[:,:,2]+=light*(162-.53*r)
-    out[:,:,1]+=light*(.6+.024*g)+95*focus
-    out[:,:,0]+=light*(.6+.019*b)+58*focus
-    zoom=1.042+.037*(1-math.cos(t))
-    M=cv.getRotationMatrix2D((795,565),0,zoom)
-    M[0,2]+=27*math.sin(t)
-    M[1,2]+=10*math.sin(2*t)
-    return cv.warpAffine(np.clip(out,0,255).astype('uint8'),M,(W,H),flags=cv.INTER_CUBIC)
+    t=math.tau*i/N
+    dx=106*math.sin(t)+19*(1-math.cos(t))
+    dy=146*math.sin(2*t+.07)-10.2*math.cos(4*t)
+    travel=math.exp(-(dx/72)**2)
+    plane=dx+604+(vertical-604)*(.51+.49*travel)
+    plane+=dx*(-.133*orbit+.043*cheek)-nose*(12*math.exp(-((dx+76)/52)**2))
+    dv=X-plane
+    dv_neck=X-551-dx*.79
+    dh=dh_profile-dy*dh_scale
+    ix,iy=index(dv),index(dh)
+    out=base.copy()
+    blink(out,blink_at(i))
+    breathe(out,t)
+    crop=out[ys,xs]
+    # At the eye the moving lid replaces the reflectance of the eyeball.
+    eye_light=ramp((crop[:,:,2]-8)/46)
+    factor=matte*(1-orbit)+surface*orbit*(.13+.85*eye_light)
+    focus=core[ix]*core[iy]*factor*(1-shoulder)
+    stripe=beam[ix]*(1-shoulder)+beam[index(dv_neck)]*shoulder*.78
+    light=(stripe*1.63*vertical_gate+beam[iy]*1.52*horizontal_gate)*factor
+    light+=focus*.48
+    crop[:,:,2]+=light*(162-.53*crop[:,:,2])
+    crop[:,:,1]+=light*(.6+.024*crop[:,:,1])+93*focus
+    crop[:,:,0]+=light*(.6+.019*crop[:,:,0])+56*focus
+    return np.clip(out,0,255).astype('uint8')
 if __name__=='__main__':
     if '--frames' in sys.argv:
         from pathlib import Path
         Path('output').mkdir(exist_ok=True)
-        for i in [0,46,74,134,195,220]:
+        for i in [0,44,67,92,139,183,238,270,314,359]:
             cv.imwrite('output/f%d.jpg'%i,cv.resize(frame(i),(720,640),interpolation=cv.INTER_AREA))
         sys.exit()
     proc=subprocess.Popen([imageio_ffmpeg.get_ffmpeg_exe(),'-loglevel','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s',f'{W}x{H}','-r','30','-i','-','-filter_complex','[0:v]split=2[hd][sd];[sd]scale=810:720:flags=lanczos[mobile]']+
-        sum([['-map',tag,'-an','-vcodec','libx264','-preset','medium','-crf',crf,'-g','135','-pix_fmt','yuv420p','-movflags','+faststart',path+'.mp4'] for tag,crf,path in [('[hd]','18','public/focus'),('[mobile]','19','public/focus-small')]],[]),stdin=subprocess.PIPE)
-    for i in range(270):
+        sum([['-map',tag,'-an','-vcodec','libx264','-preset','medium','-crf',crf,'-g','180','-pix_fmt','yuv420p','-movflags','+faststart',path+'.mp4'] for tag,crf,path in [('[hd]','18','public/focus'),('[mobile]','19','public/focus-small')]],[]),stdin=subprocess.PIPE)
+    for i in range(N):
         im=frame(i)
         if i==0:
             cv.imwrite('public/focus.webp',im,[cv.IMWRITE_WEBP_QUALITY,88])

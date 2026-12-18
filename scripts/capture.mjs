@@ -42,7 +42,7 @@ try{
     .index,.primary,.lead>p:not(.label),.play,#menu,.tools,.film video,footer,.skip{display:none!important}
     header{background:none}.bar{height:146px}.logo{font-size:29px}.logo span{zoom:1.28}
     .hero{height:630px;min-height:0;padding:100px 0 0}.film{bottom:0}
-    h1{font-size:92px!important;margin-top:27px}:lang(es) h1{font-size:96px!important}
+    h1{font-size:77px!important;margin-top:27px}:lang(es) h1{font-size:79px!important}
     .label{font-size:16px}
    `})
    await page.screenshot({path:'public/social-'+(slug?'es':'en')+'.jpg',quality:93})

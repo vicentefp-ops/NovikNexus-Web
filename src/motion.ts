@@ -96,13 +96,20 @@ function globe(){
     panels.forEach((p,i)=>p.hidden=index!==i)
   }
 
+  // Cubic interpolation keeps angular velocity continuous across region boundaries.
   function paint(value:number,entry=1){
     const idx=Math.min(Math.floor(value),last-1)
-    const phase=ease(value-idx)
-    const [lon,lat]=regions[idx].view.map((n,i)=>n+(regions[idx+1].view[i]-n)*phase)
+    const phase=value-idx
+    const [lon,lat]=regions[idx].view.map((a,i)=>{
+      const b=regions[idx+1].view[i]
+      const prev=regions[Math.max(0,idx-1)].view[i]
+      const next=regions[Math.min(last,idx+2)].view[i]
+      const v0=(b-prev)*.42,v1=(next-a)*.42
+      return a+(b-a)*ease(phase)+phase*(1-phase)*(v0*(1-phase)-v1*phase)
+    })
     const angle=(lon-(1-entry)*48)*rad, tilt=(lat+(1-entry)*20)*rad
     const a=sin(angle),b=cos(angle),s=sin(tilt),c=cos(tilt)
-    const radius=354+28*sin(phase*PI)+60*(1-entry)+(idx===1?1-phase:idx===0?phase:0)*27
+    const radius=357+10*sin(phase*PI)**2+45*(1-entry)+24*ease(clamp(1-Math.abs(value-1)))
     const project=([x,y,z]:number[])=>{
       const depth=x*a+z*b
       return [420+radius*(x*b-z*a),420-radius*(y*c-depth*s),y*s+depth*c]
@@ -152,7 +159,7 @@ function globe(){
     for(const {pos,i} of markers){
       const [x,y,z]=project(pos)
       if(z<=.025)continue
-      const strength=clamp(1-Math.abs(value-i))
+      const strength=ease(clamp(1-Math.abs(value-i)))
       ctx.globalAlpha=clamp(z*7)*(.48+strength*.52)
       const size=(3+strength*3.1)*(.68+.32*z)
       if(strength>0){
@@ -169,52 +176,64 @@ function globe(){
     select(Math.round(value))
   }
 
-  // Scroll remains native. The sticky panel releases after the last continent.
-  // On short screens or with reduced motion, offer the same five views as buttons.
-  section.classList.add('interactive')
-  let pending=0,visible=false,pinned=false,position=-1,previousEntry=-1
-  const measure=()=>{
-    const rect=section.getBoundingClientRect()
-    const offset=Number.parseFloat(getComputedStyle(stage).top)||0
-    const distance=rect.height-stage.offsetHeight
-    return {start:rect.top-offset,distance}
-  }
-  function update(){
-    pending=0
-    if(!visible)return
-    const {start,distance}=measure()
-    const target=pinned?last*clamp(-start/Math.max(1,distance)):Math.max(0,selected)
-    const entry=pinned?ease(clamp(1-start/Math.max(1,innerHeight*.83))):1
-    if(position===target && previousEntry===entry)return
-    position=target
-    previousEntry=entry
-    paint(target,entry)
-  }
+// A native sticky section with one continuous coordinate for the globe,
+  // the highlighted continent and its country list. Never intercept wheel/touch.
+  section.classList.add('interactive','scrub')
+  let pending=0,visible=false,position=-1,previousEntry=-1,previousTime=0
+  let offset=0,distance=1
   function schedule(){
     if(!pending && visible)pending=requestAnimationFrame(update)
   }
+  function update(now:number){
+    pending=0
+    if(!visible)return
+    const start=section.getBoundingClientRect().top-offset
+    const target=last*clamp(-start/distance)
+    const entry=ease(clamp(1-start/Math.max(1,innerHeight*.83)))
+    const delta=Math.min(40,Math.max(1,now-previousTime))
+    previousTime=now
+    // Low-pass fast wheel increments without introducing an idle render loop.
+    // Large trackpad jumps still pass through the intermediate camera angles.
+    const follow=(from:number,to:number,limit:number)=>{
+      if(from<0 || reduced.matches || Math.abs(to-from)<.002)return to
+      const step=(to-from)*(1-Math.exp(-delta/95))
+      return from+Math.max(-limit*delta,Math.min(limit*delta,step))
+    }
+    const next=follow(position,target,.0055)
+    const arriving=follow(previousEntry,entry,.004)
+    if(reduced.matches){
+      if(Math.round(target)!==selected || position<0)paint(Math.round(target))
+    }else if(next!==position || previousEntry!==arriving){
+      paint(next,arriving)
+    }
+    previousEntry=arriving
+    position=next
+    if(position!==target || previousEntry!==entry)schedule()
+  }
   function layout(){
-    section.classList.remove('scrub')
-    const offset=Number.parseFloat(getComputedStyle(stage).top)||0
-    pinned=!reduced.matches && stage.offsetHeight+offset<=innerHeight+2
-    section.classList.toggle('scrub',pinned)
-    position=-1
+    const bar=parseFloat(getComputedStyle(section).getPropertyValue('--bar'))
+    // Allow excess height to scroll off the top before pinning the controls.
+    // In particular, browser toolbars and zoom must never turn off the tour.
+    offset=Math.min(bar,innerHeight-stage.offsetHeight)
+    stage.style.top=offset+'px'
+    distance=Math.max(1,section.offsetHeight-stage.offsetHeight)
     schedule()
   }
   controls.forEach((btn,i)=>btn.addEventListener('click',()=>{
-    if(!pinned){position=i;paint(i);return}
-    const {start,distance}=measure()
-    window.scrollTo({top:window.scrollY+start+distance*i/last,behavior:'smooth'})
+    const start=section.getBoundingClientRect().top-offset
+    window.scrollTo({top:window.scrollY+start+distance*i/last,behavior:reduced.matches?'instant':'smooth'})
   }))
   select(0)
   layout()
   window.addEventListener('scroll',schedule,{passive:true})
   window.addEventListener('resize',layout,{passive:true})
-  reduced.addEventListener('change',layout)
+  reduced.addEventListener('change',()=>{position=-1;layout()})
   document.fonts.ready.then(layout)
+  if('ResizeObserver' in window)new ResizeObserver(layout).observe(stage)
   new IntersectionObserver(([entry])=>{
     visible=entry.isIntersecting
-    if(visible)schedule()
+    if(visible){previousTime=performance.now();schedule()}
+    else {position=previousEntry=-1}
   },{rootMargin:'140px'}).observe(section)
 }
 

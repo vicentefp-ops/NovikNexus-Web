@@ -1,6 +1,6 @@
 import type { Language } from '../content'
 
-const honours=[
+export const honours=[
   {name:'Gaceta Dental',event:'28.ª edición',eventEn:'28th edition',
    url:'https://gacetadental.com/2025/09/mas-de-300-profesionales-celebraron-excelencia-odontologica-28-premios-gaceta-dental/',
    es:['Ganador','Premio al Mejor Avance Tecnológico'],en:['Winner','Best Technological Advancement Award']},

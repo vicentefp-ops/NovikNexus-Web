@@ -1,3 +1,4 @@
+import {totalCountries} from './reach'
 export type Language = 'en' | 'es'
 export const origin = 'https://noviknexus.com'
 export const email = 'info@noviknexus.com'
@@ -6,10 +7,13 @@ export const base = (lang: Language) => lang === 'es' ? '/es/' : '/'
 export const brand = 'Novik Nexus'
 export const pages = {
   en: {
-    title: 'Dental Software for Clinical Practice | Novik Nexus',
-    summary: 'Discover Novik, PerioVox and Chromic, dental software made in Murcia, and two projects exploring implant identification and 3D facial scans.',
-    intro: 'Novik Nexus is a dental software company based in Alcantarilla, Spain. We work with dental teams internationally.',
+    headline: ['Reinventing','digital dentistry','with AI'],
+    title: 'AI Dental Software for Digital Dentistry | Novik Nexus',
+    summary: 'Explore dental software from Novik Nexus for medication review, voice periodontal charting and teeth whitening follow-up with Novik, PerioVox and Chromic.',
+    intro: 'Novik Nexus is a dental software company based in Alcantarilla, Murcia, Spain. It develops Novik, PerioVox and Chromic and is researching implant identification and 3D facial scanning.',
     questions: [
+      ['What is the difference between Novik Nexus and Novik?', 'Novik Nexus is the company behind Novik, PerioVox and Chromic. Novik is its AI assistant for reviewing medical history and medication before dental procedures. PerioVox is for voice periodontal charting, and Chromic tracks teeth whitening.'],
+      ['How is international reach measured?', 'In December 2026, professionals registered with Novik or PerioVox reported '+totalCountries+' distinct countries. We counted each country once, using completed Novik profiles and completed PerioVox registrations with verified email addresses. The map shows countries only.'],
       ['Which tools can I use today?', 'Novik is in open beta and PerioVox is available free in the browser. You can explore Chromic through a demo with fictional data. Implantik is a prototype and Dermik is a research project. Neither is available for clinical use.'],
       ['What does a whitening photograph tell me?', 'Chromic uses a reference card to estimate changes in whiteness between photographs. The estimate is one part of the treatment history. It cannot determine a VITA shade or explain why a tooth has changed colour.'],
       ['Could I try PerioVox in a classroom?', 'A tutor can call out fictional readings for a group to chart, then ask students to find and correct one reading. Students can then compare their charts and discuss where their records differ.'],
@@ -19,10 +23,13 @@ export const pages = {
     ]
   },
   es: {
-    title: 'Software dental para la práctica clínica | Novik Nexus',
-    summary: 'Descubre Novik, PerioVox y Chromic, software dental creado en Murcia, y los proyectos de identificación de implantes y escaneo facial 3D de Novik Nexus.',
-    intro: 'Novik Nexus es una empresa de software dental con sede en Alcantarilla, Murcia. Trabajamos con equipos de odontología de distintos países.',
+    headline: ['Reinventamos','la odontología','digital con IA'],
+    title: 'Software dental e IA para odontología | Novik Nexus',
+    summary: 'Conoce el software dental de Novik Nexus para revisar medicación, dictar el periodontograma y seguir el blanqueamiento con Novik, PerioVox y Chromic.',
+    intro: 'Novik Nexus es una empresa de software dental con sede en Alcantarilla, Murcia, España. Desarrolla Novik, PerioVox y Chromic e investiga la identificación de implantes y el escaneo facial 3D.',
     questions: [
+      ['¿Qué diferencia hay entre Novik Nexus y Novik?', 'Novik Nexus es la empresa que desarrolla Novik, PerioVox y Chromic. Novik es su asistente de IA para revisar los antecedentes y la medicación antes de un procedimiento dental. PerioVox permite dictar el periodontograma y Chromic ayuda a seguir el blanqueamiento.'],
+      ['¿Cómo se calcula el alcance internacional?', 'En diciembre de 2026, los profesionales registrados en Novik o PerioVox declararon '+totalCountries+' países distintos. Contamos una sola vez cada país de los perfiles completos de Novik y de los registros completos de PerioVox con correo verificado. El mapa muestra únicamente países.'],
       ['¿Qué herramientas puedo utilizar hoy?', 'Novik está en beta abierta y PerioVox se puede utilizar gratis desde el navegador. Chromic ofrece una demostración con datos ficticios. Implantik es un prototipo y Dermik está en fase de investigación. Estos dos últimos proyectos aún no están disponibles para uso clínico.'],
       ['¿Qué me dice una foto de blanqueamiento?', 'Con una tarjeta de referencia, Chromic estima cómo cambia la blancura entre fotografías. Ese dato forma parte del seguimiento. Por sí solo no permite asignar un tono VITA ni explicar la causa de un cambio de color.'],
       ['¿Cómo se puede usar PerioVox en clase?', 'El docente puede dictar una serie de medidas ficticias y pedir al grupo que localice y corrija una de ellas en el periodontograma. Después, los alumnos pueden comparar sus registros y explicar dónde han encontrado diferencias.'],
@@ -41,8 +48,8 @@ export function products(lang: Language) {
       status: es ? 'Beta abierta' : 'Open beta',
       title: es ? '¿Qué ha cambiado en la medicación desde la última visita?' : 'What has changed on the medication list since the last visit?',
       text: es
-        ? 'Antes de una intervención, el odontólogo reúne los antecedentes sin datos identificativos, la medicación actual y el procedimiento previsto. Novik organiza esta información y señala posibles riesgos para su revisión.'
-        : 'Before a procedure, a dentist brings together a de-identified medical history, current medications and the proposed treatment. Novik organises this information and highlights potential risks for review.',
+        ? 'Antes de una intervención, el odontólogo reúne los antecedentes sin datos identificativos, la medicación actual y el procedimiento previsto. Novik utiliza inteligencia artificial para organizar esta información y señalar posibles riesgos para su revisión.'
+        : 'Before a procedure, a dentist brings together a de-identified medical history, current medications and the proposed treatment. Novik uses AI to organise this information and highlight potential risks for review.',
       context: es
         ? 'El informe enlaza con las referencias que sustentan el análisis. Así se puede volver al artículo original, comprobar a qué pacientes se refiere y valorar si encaja con el caso que hay sobre la mesa.'
         : 'The report links back to the references behind the analysis. The dentist can open a paper, check who was studied and decide whether the findings apply to the person in the chair.',

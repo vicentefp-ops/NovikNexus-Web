@@ -116,7 +116,7 @@ const area=page.locator('#international')
       window.scrollTo({top:start+(el.offsetHeight-stage.offsetHeight)*progress/4,behavior:'instant'})
     },i)
     await page.waitForSelector('[data-region="'+i+'"][aria-pressed=true]')
-    await page.waitForTimeout(100)
+    await page.waitForTimeout(260)
   }
   let prev=''
   for(const index of [0,1,2,3,4,3,2,1,0]){
@@ -150,7 +150,7 @@ try {
     const v=document.querySelector('video')
     return [v.loop,v.muted,v.playsInline,v.videoWidth,v.duration,v.poster,window.vitals,document.body.scrollWidth]
   })
-  assert.deepEqual(info.slice(0,6),[true,true,true,es?810:1620,9,origin+(es?'/focus-small.webp':'/focus.webp')])
+  assert.deepEqual(info.slice(0,6),[true,true,true,es?810:1620,12,origin+(es?'/focus-small.webp':'/focus.webp')])
   assert.equal(info[7],width)
   console.log(path,info)
   assert.equal(logs.tag,1)
@@ -161,7 +161,7 @@ try {
   await page.waitForFunction(()=>document.querySelector('video').paused)
   await page.click('.play')
   await page.waitForFunction(()=>!document.querySelector('video').paused)
-  await page.evaluate(()=>document.querySelector('video').currentTime=8.83)
+  await page.evaluate(()=>document.querySelector('video').currentTime=11.83)
   await page.waitForFunction(()=>document.querySelector('video').currentTime<2)
   if(es){await page.click('#toggle');await page.click('#menu a[href="#ecosystem"]')}
   else await page.click('.primary')
@@ -199,10 +199,12 @@ try {
     if(policy==='reduce'){
       assert(await page.locator('.replay').first().isHidden())
       assert.equal(await page.locator('.moving').count(),0)
-      assert.equal(await page.locator('.scrub').count(),0)
+      assert.equal(await page.locator('.scrub').count(),1)
       await page.locator('[data-region="4"]').evaluate(el=>el.click())
+      await page.waitForSelector('[data-region="4"][aria-pressed=true]')
       assert.equal(await page.locator('[data-panel="4"] li').count(),2)
       assert(await page.locator('[data-panel="4"]').isVisible())
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))
     }
     await page.click('#consent [data-choice=yes]')
     await page.click('.play')
@@ -226,9 +228,15 @@ try {
        assert.equal(await find('article').count(),5)
        assert.equal(await find('#international li:visible').count(),33)
        assert.equal(await find('.honour').count(),2)
-       assert.equal(await find('details').count(),6)
+       assert.equal(await find('details').count(),8)
        const data=JSON.parse(await find('script[type="application/ld+json"]').textContent())
-       assert.equal(data['@graph'][2].mainEntity.itemListElement.length,5)
+       const entry=data['@graph'][2]
+       assert.equal(entry.mainEntity.itemListElement.length,5)
+       assert.equal(entry.headline,(await find('h1').textContent()).trim())
+       assert.deepEqual(entry.citation,await find('a.honour').evaluateAll(as=>as.map(a=>a.href)))
+       assert.deepEqual(entry.hasPart.mainEntity.map(q=>[q.name,q.acceptedAnswer.text]),
+          await find('details').evaluateAll(els=>els.map(e=>[e.querySelector('summary').textContent,e.querySelector('p').textContent])))
+       assert.equal(data['@graph'][0].brand.length,5)
        for(const el of ['meta[property="og:image"]','meta[name="twitter:image"]'])assert(existsSync(pathFor(new URL(await find(el).getAttribute('content')))))
        await find('summary').first().click()
        assert(await find('details').first().evaluate(e=>e.open))

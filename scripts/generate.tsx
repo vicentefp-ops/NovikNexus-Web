@@ -3,7 +3,7 @@ import {renderToStaticMarkup as render} from 'react-dom/server'
 import {mkdirSync,readFileSync,writeFileSync,copyFileSync} from 'node:fs'
 import {base, brand, origin, email, phone, pages, products, type Language} from '../src/content'
 import App from '../src/App'
-import {totalCountries} from '../src/reach'
+import {honours} from '../src/components/Awards'
 import {Study} from '../src/components/Study'
 
 function translatedDocument(content:string,lang:Language) {
@@ -30,7 +30,7 @@ const alternatives=(slug='')=>[...locales,'x-default' as const].map(l=>
 )
 const measurement=readFileSync('src/measurement.html','utf8')
 function Head({lang}:{lang:Language}) {
-  const {title,summary,intro}=pages[lang]
+  const {title,summary,intro,headline,questions}=pages[lang]
   const locale=lang==='en'?'en_GB':'es_ES'
   const here=url(lang)
   const company=origin+'/#organization'
@@ -48,7 +48,10 @@ function Head({lang}:{lang:Language}) {
         brand:items.map(p=>({'@type':'Brand','@id':origin+'/#brand-'+p.id,name:p.name,...(p.logo?{logo:origin+p.logo}:{}),...(p.url?{url:p.url}:{})}))
       },
       {'@type':'WebSite','@id':site,name:brand,url:origin+'/',publisher:{'@id':company},inLanguage:locales},
-      {'@type':'WebPage','@id':here+'#page',url:here,name:title,description:summary,inLanguage:lang,
+      {'@type':'WebPage','@id':here+'#page',url:here,name:title,headline:headline.join(' ')+'.',description:summary,inLanguage:lang,
+        citation:honours.map(h=>h.url),
+        hasPart:{'@type':'WebPageElement','@id':here+'#questions',name:lang==='es'?'Preguntas':'Questions',
+          mainEntity:questions.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))},
         about:{'@id':company},isPartOf:{'@id':site},publisher:{'@id':company},image,
         mainEntity:{'@type':'ItemList',itemListElement:items.map((p,i)=>({
           '@type':'ListItem',position:i+1,name:p.name,description:p.status+'. '+p.text,url:here+'#'+p.id
@@ -99,7 +102,7 @@ for (const lang of locales) {
         return render(<a className={'lang-btn'+(lang===l?' active':'')} hrefLang={l} href={base(l)+file}>{l.toUpperCase()}</a>)
       })
       .replace(/<img class="logo-img".*?\/>/,'<a href="'+base(lang)+'">$&</a>')
-      .replace('</style>', '.lang-btn{text-decoration:none} .wrapper{overflow-wrap:anywhere} html{scroll-padding-top:72px} :root{--text-muted:#c6a9aa;--text-secondary:#d3bbbd;--accent-bright:#eb86a1;--highlight:#ff9caf} .lang-bar{background:var(--bg)} .lang-btn.active{background:#92164f} @media(max-width:600px){.wrapper{padding-inline:1.2rem} .data-table td,.data-table th{padding:.52rem;font-size:.81rem} .contact-row{flex-wrap:wrap}} @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}} </style>')
+      .replace('</style>', '.lang-btn{text-decoration:none} .wrapper{overflow-wrap:anywhere} html{scroll-padding-top:72px} :root{--text-muted:#c6a9aa;--text-secondary:#d3bbbd;--accent:#800020;--accent-bright:#d99aad;--highlight:#efbed0} .lang-bar{background:var(--bg)} .lang-btn.active{background:#800020} @media(max-width:600px){.wrapper{padding-inline:1.2rem} .data-table td,.data-table th{padding:.52rem;font-size:.81rem} .contact-row{flex-wrap:wrap}} @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}} </style>')
       .replace(/<script>[\s\S]*?<\/script>/g,'')
     writeFileSync('public'+base(lang)+file,translatedDocument(content,lang))
   }
@@ -113,9 +116,8 @@ writeFileSync('public/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<url
 const overview=locales.map(lang=>[
   '## [Novik Nexus · '+(lang==='en'?'English':'Español')+']('+url(lang)+')',
   pages[lang].intro,
-  lang==='en'
-    ? '[International reach]('+url(lang)+'#international) · Novik and PerioVox together have registered professionals in '+totalCountries+' countries as of December 2026.'
-    : '[Alcance internacional]('+url(lang)+'#international) · En diciembre de 2026, Novik y PerioVox suman profesionales registrados en '+totalCountries+' países.',
+  '['+(lang==='en'?'International reach':'Alcance internacional')+']('+url(lang)+'#international) · '+pages[lang].questions[1][1],
+  honours.map(h=>'- Novik · ['+h.name+']('+h.url+') · '+h[lang][0]+' · '+h[lang][1]+' (2025)').join('\n'),
   products(lang).map(p=>'- ['+p.name+']('+(p.url??url(lang)+'#'+p.id)+') — '+p.status+'. '+p.text).join('\n'),
   '[Privacy / Privacidad]('+url(lang,legal[0])+') · [Terms / Términos]('+url(lang,legal[1])+')'
 ].join('\n\n'))

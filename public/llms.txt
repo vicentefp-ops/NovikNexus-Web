@@ -4,11 +4,14 @@
 
 ## [Novik Nexus · English](https://noviknexus.com/)
 
-Novik Nexus is a dental software company based in Alcantarilla, Spain. We work with dental teams internationally.
+Novik Nexus is a dental software company based in Alcantarilla, Murcia, Spain. It develops Novik, PerioVox and Chromic and is researching implant identification and 3D facial scanning.
 
-[International reach](https://noviknexus.com/#international) · Novik and PerioVox together have registered professionals in 33 countries as of December 2026.
+[International reach](https://noviknexus.com/#international) · In December 2026, professionals registered with Novik or PerioVox reported 33 distinct countries. We counted each country once, using completed Novik profiles and completed PerioVox registrations with verified email addresses. The map shows countries only.
 
-- [Novik](https://novik.ai/) — Open beta. Before a procedure, a dentist brings together a de-identified medical history, current medications and the proposed treatment. Novik organises this information and highlights potential risks for review.
+- Novik · [Gaceta Dental](https://gacetadental.com/2025/09/mas-de-300-profesionales-celebraron-excelencia-odontologica-28-premios-gaceta-dental/) · Winner · Best Technological Advancement Award (2025)
+- Novik · [Barcelona Dental Show](https://www.dentalshowbcn.com/awards/) · Finalist · Fundació SCOE Award for Best Digital Innovation (2025)
+
+- [Novik](https://novik.ai/) — Open beta. Before a procedure, a dentist brings together a de-identified medical history, current medications and the proposed treatment. Novik uses AI to organise this information and highlight potential risks for review.
 - [PerioVox](https://periovox.ai/) — Free access. One hand holds the mirror. The other holds the probe. With PerioVox, clinicians can say each pocket depth aloud and watch the periodontal chart fill in on screen without putting down their instruments.
 - [Chromic](https://chromic.ai/) — Demo. When did the first change become visible? When did sensitivity start? Chromic brings those two questions into whitening follow-up with guided photographs and a reference card.
 - [Implantik](https://noviknexus.com/#implantik) — In development. An X-ray may show several implants placed years apart. In the Implantik prototype, the clinician marks the implant of interest and brings together the views that correspond to it.
@@ -18,11 +21,14 @@ Novik Nexus is a dental software company based in Alcantarilla, Spain. We work w
 
 ## [Novik Nexus · Español](https://noviknexus.com/es/)
 
-Novik Nexus es una empresa de software dental con sede en Alcantarilla, Murcia. Trabajamos con equipos de odontología de distintos países.
+Novik Nexus es una empresa de software dental con sede en Alcantarilla, Murcia, España. Desarrolla Novik, PerioVox y Chromic e investiga la identificación de implantes y el escaneo facial 3D.
 
-[Alcance internacional](https://noviknexus.com/es/#international) · En diciembre de 2026, Novik y PerioVox suman profesionales registrados en 33 países.
+[Alcance internacional](https://noviknexus.com/es/#international) · En diciembre de 2026, los profesionales registrados en Novik o PerioVox declararon 33 países distintos. Contamos una sola vez cada país de los perfiles completos de Novik y de los registros completos de PerioVox con correo verificado. El mapa muestra únicamente países.
 
-- [Novik](https://novik.ai/es) — Beta abierta. Antes de una intervención, el odontólogo reúne los antecedentes sin datos identificativos, la medicación actual y el procedimiento previsto. Novik organiza esta información y señala posibles riesgos para su revisión.
+- Novik · [Gaceta Dental](https://gacetadental.com/2025/09/mas-de-300-profesionales-celebraron-excelencia-odontologica-28-premios-gaceta-dental/) · Ganador · Premio al Mejor Avance Tecnológico (2025)
+- Novik · [Barcelona Dental Show](https://www.dentalshowbcn.com/awards/) · Finalista · Premio Fundació SCOE a la Mejor Innovación Digital (2025)
+
+- [Novik](https://novik.ai/es) — Beta abierta. Antes de una intervención, el odontólogo reúne los antecedentes sin datos identificativos, la medicación actual y el procedimiento previsto. Novik utiliza inteligencia artificial para organizar esta información y señalar posibles riesgos para su revisión.
 - [PerioVox](https://periovox.ai/es/) — Acceso gratuito. Una mano sostiene el espejo. La otra, la sonda. Con PerioVox el profesional dicta las profundidades y ve cómo se completa el periodontograma en el navegador, sin tener que soltar el instrumental para teclear.
 - [Chromic](https://chromic.ai/es/) — Demostración. ¿En qué momento se notó el primer cambio? ¿Cuándo apareció la sensibilidad? Chromic propone registrar ambas cosas durante el blanqueamiento con fotografías guiadas y una tarjeta de referencia.
 - [Implantik](https://noviknexus.com/es/#implantik) — En desarrollo. Una radiografía puede mostrar varios implantes colocados en épocas diferentes. En el prototipo de Implantik, el profesional señala cuál quiere estudiar y reúne las imágenes que corresponden a ese mismo implante.

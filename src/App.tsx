@@ -58,8 +58,8 @@ export default function App({lang}:{lang:Language}) {
         <div className="wrap hero">
           <div className="lead">
             <p className="label"><i className="ruler" aria-hidden="true"/>{t('Dental software','Software dental')}</p>
-            <h1>{t('Millimetre','Milímetro')}<br/><em>{t('by millimetre','a milímetro')}<span>.</span></em></h1>
-            <p>{t('An extra millimetre of probing depth. A subtle shift in tooth colour. In Murcia, Novik Nexus develops software to help dental teams track those changes.','Un milímetro más de sondaje. Un matiz en el color de un diente. En Murcia, Novik Nexus desarrolla software para que los equipos de odontología puedan seguir esos cambios visita a visita.')}</p>
+            <h1>{page.headline[0]} <br/>{page.headline[1]} <br/><em>{page.headline[2]}<span>.</span></em></h1>
+            <p>{t('At Novik Nexus, we build dental software to review medication, chart periodontal measurements by voice and track tooth whitening over time.','En Novik Nexus creamos software dental para revisar la medicación, dictar el periodontograma y seguir la evolución del blanqueamiento.')}</p>
             <a href="#ecosystem" className="primary">{t('Explore our products','Explorar productos')} <Arrow direction="down"/></a>
           </div>
           <button className="play" data-play={t('Play video','Reproducir vídeo')} data-pause={t('Pause video','Pausar vídeo')} aria-label={t('Play video','Reproducir vídeo')} hidden>
