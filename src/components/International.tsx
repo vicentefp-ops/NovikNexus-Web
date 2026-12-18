@@ -18,7 +18,7 @@ export default function International({lang}:{lang:Language}) {
             <span className="tally"><strong>{totalCountries}</strong><span aria-hidden="true" hidden/></span> <em>{es?'países.':'countries.'}</em>
           </p>
           <p className="reach-motto">{es?'Cinco continentes. Una misma visión.':'Five continents. One shared vision.'}</p>
-          <p className="source">{es?'Registros en Novik y PerioVox':'Novik and PerioVox registrations'} · <time dateTime="2026-12-18">{es?'Diciembre de 2026':'December 2026'}</time></p>
+          <p className="source">{es?'Registros en Novik y PerioVox':'Novik and PerioVox registrations'} · <a href="/countries-data-license.txt" target="_blank" rel="noreferrer">{es?'Datos geográficos':'Map data'}</a></p>
         </div>
         <div className="orbit" aria-hidden="true">
           <canvas width="840" height="840"/>

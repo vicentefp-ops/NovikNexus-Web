@@ -22,7 +22,7 @@ export const pages = {
         'How far has our technology reached?',
         'What began in Spain has crossed borders. Professionals from '+totalCountries+' countries across five continents have registered with Novik or PerioVox.',
         'That international reach reinforces our belief that dentists around the world face many of the same challenges and that technology can help us address them wherever we practise.',
-        'As of December 2026, we count each country listed in a completed Novik profile or PerioVox registration once. This includes PerioVox registrations awaiting email confirmation.'
+        'We count each country once across completed Novik profiles and PerioVox accounts with a declared country. This includes PerioVox registrations awaiting email confirmation.'
       ],
       [
         'How much of the future can you experience today?',
@@ -52,7 +52,7 @@ export const pages = {
         '¿Hasta dónde ha llegado nuestra tecnología?',
         'Lo que empezó en España ya ha cruzado fronteras. Profesionales de '+totalCountries+' países de los cinco continentes se han registrado en Novik o PerioVox.',
         'Esta dimensión internacional refuerza nuestra convicción de que muchos de los desafíos de la odontología son universales y de que la tecnología puede ayudarnos a abordarlos desde cualquier lugar del mundo.',
-        'A diciembre de 2026, contamos una sola vez cada país declarado en los perfiles completos de Novik o en las altas completas de PerioVox. Incluimos las altas de PerioVox con el correo pendiente de confirmar.'
+        'Contamos una sola vez cada país declarado en los perfiles completos de Novik o en las cuentas de PerioVox. Incluimos las altas de PerioVox con el correo pendiente de confirmar.'
       ],
       [
         '¿Qué parte del futuro puedes experimentar hoy?',

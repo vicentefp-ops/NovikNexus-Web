@@ -1,3 +1,4 @@
+import {followReach} from './live-reach'
 import {regions} from './reach'
 import {lines} from './lines'
 import {rows} from './land'
@@ -69,7 +70,7 @@ function animatePlate(el:HTMLElement) {
 function countCountries(tally:HTMLElement){
   const final=tally.querySelector('strong')!
   const number=tally.querySelector('span')!
-  const total=Number(final.textContent)
+
   if(reduced.matches)return
   let frame=0
   function finish(){
@@ -86,7 +87,7 @@ function countCountries(tally:HTMLElement){
     const tick=(now:number)=>{
       const t=Math.max(0,Math.min(1,(now-start)/1480))
       if(t>=1){finish();return}
-      const n=String(Math.floor(total*(1-(1-t)**2)))
+      const n=String(Math.floor(Number(final.textContent)*(1-(1-t)**2)))
       if(number.textContent!==n)number.textContent=n
       frame=requestAnimationFrame(tick)
     }
@@ -120,25 +121,28 @@ function globe(){
   })
   countCountries(section.querySelector<HTMLElement>('.tally')!)
   const intro=stage.querySelector<HTMLElement>('.reach-intro')!
-  const places=regions.flatMap((region,i)=>region.countries.map(([code,lon,lat],order)=>({
-    code,pos:vector(lon,lat),i,order
-  })))
-  const origin=places.find(p=>p.code==='ES')!.pos
-  // Sample an elevated great-circle arc once per destination in globe coordinates.
-  const markers=places.map(place=>{
-    const {pos,code}=place
-    const arc:number[][]=[]
-    if(code!=='ES'){
-      const angle=Math.acos(Math.max(-1,Math.min(1,pos.reduce((n,x,k)=>n+x*origin[k],0))))
-      const scale=1/sin(angle)
-      for(let j=0;j<=60;j++){
-        const t=j/60
-        const rise=1+Math.min(.13,angle*.115)*sin(t*PI)
-        arc.push(pos.map((x,k)=>rise*scale*(origin[k]*sin((1-t)*angle)+x*sin(t*angle))))
+  function routes(){
+    const places=regions.flatMap((region,i)=>region.countries.map(([code,lon,lat],order)=>({
+      code,pos:vector(lon,lat),i,order
+    })))
+    const origin=vector(-3.5,40)
+    // Sample an elevated great-circle arc once per destination in globe coordinates.
+    return places.map(place=>{
+      const {pos,code}=place
+      const arc:number[][]=[]
+      if(code!=='ES'){
+        const angle=Math.acos(Math.max(-1,Math.min(1,pos.reduce((n,x,k)=>n+x*origin[k],0))))
+        const scale=1/sin(angle)
+        for(let j=0;j<=60;j++){
+          const t=j/60
+          const rise=1+Math.min(.13,angle*.115)*sin(t*PI)
+          arc.push(pos.map((x,k)=>rise*scale*(origin[k]*sin((1-t)*angle)+x*sin(t*angle))))
+        }
       }
-    }
-    return {...place,arc}
-  })
+      return {...place,arc}
+    })
+  }
+  let markers=routes()
   let inView=false,started=-Infinity
   const duration=2050
   const mesh=Array.from({length:18},(_,i)=>Array.from({length:121},(_,j)=>
@@ -343,6 +347,11 @@ function globe(){
     const start=section.getBoundingClientRect().top-offset
     window.scrollTo({top:window.scrollY+start+distance*i/last,behavior:reduced.matches?'instant':'smooth'})
   }))
+  followReach(()=>{
+    markers=routes()
+    position=-1
+    layout()
+  })
   select(0)
   layout()
   window.addEventListener('scroll',schedule,{passive:true})

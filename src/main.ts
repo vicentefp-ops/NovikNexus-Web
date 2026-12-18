@@ -24,7 +24,7 @@ window.addEventListener('scroll',pin,{passive:true})
 // Keep translated deep links, including links from the previous edition.
 function updateLinks(){
   const hash=location.hash
-  for (const link of document.querySelectorAll<HTMLAnchorElement>('.language a')) {
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('header .language a')) {
     link.hash = document.getElementById(hash.slice(1)) ? hash : ''
   }
 }
@@ -118,3 +118,15 @@ function initialiseFilm(){
 }
 if('IntersectionObserver' in window) initialiseFilm()
 startMotion()
+
+const mark=get('.wordmark')
+if('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const reveal=new IntersectionObserver(([entry])=>{
+    if(!entry.isIntersecting || entry.intersectionRatio<.2)return
+    mark.classList.replace('waiting','scanning')
+    reveal.disconnect()
+  },{threshold:.2})
+  mark.classList.add('waiting')
+  mark.addEventListener('animationend',()=>mark.classList.remove('scanning'),{once:true})
+  reveal.observe(mark)
+}

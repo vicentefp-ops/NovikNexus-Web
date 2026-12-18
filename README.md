@@ -22,9 +22,17 @@ The Vite preview and development servers omit the Google loader. The production 
 
 - The Novik Nexus mark reuses the supplied PNG. The inline filter in src/App.tsx applies #800020 to the first N. The second N is white on dark backgrounds. scripts/verify.mjs samples pixels from the displayed header and footer.
 - src/lines.ts defines five illustrations. scripts/generate.tsx renders the still frames as SVG. src/motion.ts uses the same geometry for the finite canvas animations. Dermik is a research project and uses typographic lettering until an official logo is supplied.
-- The globe uses a local point grid derived from [Natural Earth 1:110m land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) in the public domain. src/reach.ts contains approximate country centres and coverage as of December 2026. It includes the distinct countries from completed Novik profiles and completed PerioVox registrations, including registrations awaiting email confirmation. The 36 countries refer to declared locations at registration, not active usage or verified identities. Coordinates are illustrative. No individual locations or account counts are stored here.
+- The globe uses a local point grid derived from [Natural Earth 1:110m land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) in the public domain. Country centres and regions are adapted from [mledoze/countries](https://github.com/mledoze/countries) under [ODbL 1.0](public/countries-data-license.txt), with local adjustments. All positions are illustrative.
 - The [Gaceta Dental award announcement](https://gacetadental.com/2025/09/mas-de-300-profesionales-celebraron-excelencia-odontologica-28-premios-gaceta-dental/) confirms Novik won Best Technological Advancement in 2025. The [Advanced Dentistry Awards](https://www.dentalshowbcn.com/awards/) list Novik as a finalist for Best Digital Innovation in the same year.
 
 ## Release
 
 The existing main branch integration builds the site on Vercel. Only dist is served. Keep the primary domain and the www redirect independent from the application build. For an emergency rollback use the previous verified production deployment in the Vercel project. Revert the corresponding Git commit without rewriting history.
+
+## Registration countries
+
+The 18 December 2026 fallback in src/reach-snapshot.json includes eight countries from completed Novik profiles and 38 from PerioVox. All eight overlap. This static snapshot also supplies the HTML, JSON-LD and llms.txt at build time. Refresh the snapshot and regenerate llms.txt when updating the baseline. Only aggregate ISO codes belong in the repository.
+
+While visible, the site checks the same-origin PerioVox proxy on load, on return and every minute. The source caches its public data for up to five minutes. It includes accounts awaiting email confirmation. The browser combines valid country lists, retaining prior data on failure. The Novik source is a verified snapshot until cloud publication is approved. No Chromic data is included.
+
+Run npm run build followed by node scripts/check-reach.mjs with Chrome installed to test the footer and simulated updates offline. The script intercepts external requests. Run npm test for full coverage.

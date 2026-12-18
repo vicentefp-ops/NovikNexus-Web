@@ -129,16 +129,43 @@ export default function App({lang}:{lang:Language}) {
         </div>
       </section>
     </main>
-    <footer>
+    <footer id="footer">
       <div className="wrap">
-        <Logo lang={lang}/>
-        <a href="#home">{t('Back to top','Volver arriba')} <Arrow direction="up"/></a>
-        <span>© 2026 Novik Nexus, S.L. · Murcia, {t('Spain','España')}</span>
-        <nav aria-label={t('Legal information','Información legal')}>
-          <a href={base(lang)+'privacy-policy.html'}>{t('Privacy','Privacidad')}</a>
-          <a href={base(lang)+'terms-of-use.html'}>{t('Terms of use','Términos de uso')}</a>
-          <button data-customise hidden>{t('Cookie settings','Configurar cookies')}</button>
-        </nav>
+        <div className="foot-top">
+          <div className="signature">
+            <h2>{t('We teach artificial intelligence','Enseñamos a la inteligencia artificial')} <em>{t('to speak dentistry.','a hablar odontología.')}</em></h2>
+            <p>{t('To change a profession, you have to know it from the inside. At Novik Nexus, we bring clinical expertise, research and technology together to explore paths no one has taken before.','Porque para transformar una profesión hay que conocerla desde dentro. En Novik Nexus unimos conocimiento clínico, investigación y tecnología para abrir caminos que todavía nadie ha recorrido.')}</p>
+          </div>
+          <nav aria-label={t('Explore Novik Nexus','Explorar Novik Nexus')}>
+            <h3>{t('Explore','Explorar')}</h3>
+            <a href="#ecosystem">{t('Products','Productos')}</a>
+            <a href="#about">{t('Awards','Premios')}</a>
+            <a href="#international">{t('Countries','Países')}</a>
+            <a href="#questions">{t('Vision','Visión')}</a>
+            <a href="#contact">{contact}</a>
+          </nav>
+          <nav aria-label={t('Our projects','Nuestros proyectos')}>
+            <h3>{t('Projects','Proyectos')}</h3>
+            {tools.map(p=><a key={p.id} href={'#'+p.id}>{p.name}</a>)}
+          </nav>
+        </div>
+        <div className="foot-controls">
+          <div className="language" role="group" aria-label={t('Language','Idioma')}>
+            <a lang="en" href="/#footer" hrefLang="en" aria-current={!es?'page':undefined} aria-label="English">EN</a>
+            <span>/</span>
+            <a lang="es" href="/es/#footer" hrefLang="es" aria-current={es?'page':undefined} aria-label="Español">ES</a>
+          </div>
+          <a className="to-top" href="#home">{t('Back to top','Volver arriba')} <Arrow direction="up"/></a>
+        </div>
+        <div className="wordmark"><Logo lang={lang}/></div>
+        <div className="foot-legal">
+          <span>© 2026 Novik Nexus, S.L. · Murcia, {t('Spain','España')}</span>
+          <nav aria-label={t('Legal information','Información legal')}>
+            <a href={base(lang)+'privacy-policy.html'}>{t('Privacy','Privacidad')}</a>
+            <a href={base(lang)+'terms-of-use.html'}>{t('Terms of use','Términos de uso')}</a>
+            <button type="button" data-customise hidden>{t('Cookie settings','Configurar cookies')}</button>
+          </nav>
+        </div>
       </div>
     </footer>
     <CookieConsent lang={lang}/>

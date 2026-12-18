@@ -1,32 +1,28 @@
-// Approximate country centres for the illustration, never a user's coordinates.
-// 18 Dec 2026. Union of complete Novik profiles and complete PerioVox
-// registrations, including those pending email confirmation. Countries are counted once.
-type Region = {
+import catalog from './centres.json'
+import fallback from './reach-snapshot.json'
+
+export type Region = {
   es: string
   en: string
   view: [longitude:number, latitude:number]
   countries: [iso:string,longitude:number,latitude:number][]
 }
-export const regions:Region[]=[
-  {es:'América',en:'Americas',view:[-84,12],countries:[
-    ['AR',-64,-36],['BR',-51,-11],['CA',-108,56],['CL',-71,-31],
-    ['CO',-74,4],['US',-100,39],['HN',-86.5,14.8],['MX',-102,23],['PE',-75,-10],['DO',-70,19]
-  ]},
-  {es:'Europa',en:'Europe',view:[12,47],countries:[
-    ['BY',28,54],['BG',25,42.7],['SK',19.5,48.8],['SI',14.8,46.2],
-    ['ES',-3.5,40],['FR',2,46.5],['GR',22,39],['HU',19.4,47.1],
-    ['IT',12.6,42.8],['NL',5.5,52.2],['PL',19.1,52],['PT',-8,39.6],
-    ['GB',-2.8,54],['SE',15.5,61.5]
-  ]},
-  {es:'África',en:'Africa',view:[21,1],countries:[
-    ['EG',29,26],['ZA',25,-29]
-  ]},
-  {es:'Asia',en:'Asia',view:[82,29],countries:[
-    ['SA',45,24],['CN',104,35],['IQ',43,33],['IL',34.9,31.5],
-    ['MY',102,4],['TH',101,15],['TR',35,39],['YE',47,15.5]
-  ]},
-  {es:'Oceanía',en:'Oceania',view:[147,-25],countries:[
-    ['AU',134,-25],['NZ',172,-42]
-  ]}
+const views:Omit<Region,'countries'>[]=[
+  {es:'América',en:'Americas',view:[-84,12]},
+  {es:'Europa',en:'Europe',view:[12,47]},
+  {es:'África',en:'Africa',view:[21,1]},
+  {es:'Asia',en:'Asia',view:[82,29]},
+  {es:'Oceanía',en:'Oceania',view:[147,-25]}
 ]
-export const totalCountries=new Set(regions.flatMap(r=>r.countries.map(c=>c[0]))).size
+// Only ISO codes select a public country centre. Never use personal coordinates.
+export const centres=new Map(Object.entries(catalog))
+export function groupCountries(codes:string[]):Region[]{
+  const groups:Region[]=views.map(view=>({...view,countries:[]}))
+  for(const code of new Set(codes)){
+    const row=centres.get(code)
+    if(row)groups[row[2]].countries.push([code,row[0],row[1]])
+  }
+  return groups
+}
+export const regions=groupCountries([...fallback.periovox,...fallback.novik])
+export const totalCountries=regions.reduce((n,r)=>n+r.countries.length,0)

@@ -43,6 +43,7 @@ async function create(width,options={}){
     if(url.origin!==origin){ errors.push('External request '+url.hostname);return r.abort() }
     if(url.pathname.endsWith('.mp4')) logs.media++
     if(live)return r.continue()
+    if(url.pathname==='/datos/periovox/')return r.fulfill({status:503,body:''})
     const file=pathFor(url)
     if(!existsSync(file)){ errors.push('Missing '+file);return r.abort() }
     return r.fulfill({path:file})
@@ -71,6 +72,7 @@ async function verifyMotion() {
   for(const area of ['header','footer']){
     const logo=page.locator(area+' .logo span')
     await logo.evaluate(center)
+    if(area==='footer')await page.waitForFunction(()=>!document.querySelector('.wordmark.waiting,.wordmark.scanning'))
     const png=await logo.screenshot({type:'png'})
     const counts=await page.evaluate(async data=>{
       const img=new Image()
@@ -105,9 +107,9 @@ async function verifyMotion() {
 const area=page.locator('#international')
   const globe=area.locator('canvas')
   const codes=await area.locator('li[data-iso]').evaluateAll(nodes=>nodes.map(n=>n.dataset.iso).sort())
-  assert.equal(codes.length,36)
-  assert.equal(codes.join(' '),'AR AU BG BR BY CA CL CN CO DO EG ES FR GB GR HN HU IL IQ IT MX MY NL NZ PE PL PT SA SE SI SK TH TR US YE ZA')
-  assert.equal(await page.locator('.tally strong').innerText(),'36')
+  assert.equal(codes.length,38)
+  assert.equal(codes.join(' '),'AR AU BG BR BY CA CL CN CO DO EG ES FR GB GR HN HU IL IN IQ IT MX MY NL NZ PE PL PT RO SA SE SI SK TH TR US YE ZA')
+  assert.equal(await page.locator('.tally strong').innerText(),'38')
   assert(await area.evaluate(el=>el.classList.contains('scrub')))
   const scrollToRegion=async i=>{
     await area.evaluate((el,progress)=>{
@@ -127,7 +129,7 @@ const area=page.locator('#international')
     const box=await globe.boundingBox()
     assert(box.x>=-1 && box.x+box.width<=391 && box.y>65 && box.y+box.height<844)
     const panel=area.locator('[data-panel]:not([hidden])')
-    assert.equal(await panel.locator('li').count(),[10,14,2,8,2][index])
+    assert.equal(await panel.locator('li').count(),[10,15,2,9,2][index])
     assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
   }
   await area.locator('[data-region="2"]').click()
@@ -136,7 +138,7 @@ const area=page.locator('#international')
   await area.locator('.skip-atlas').click()
   await page.waitForURL('**/#questions')
   await page.close()
-  console.log('Both marks, all five animations, 36 country markers and reversible scroll OK')
+  console.log('Both marks, all five animations, 38 country markers and reversible scroll OK')
 
 }
 try {
@@ -176,7 +178,7 @@ try {
   await page.click('footer [data-customise]')
   await page.click('dialog [data-choice=yes]')
   await signals(page,3,'granted','granted')
-  await page.click('.language a:not([aria-current])')
+  await page.click('header .language a:not([aria-current])')
   await page.waitForURL(origin+(es?'/':'/es/')+'#ecosystem')
   await signals(page,1,'granted','granted')
   assert.equal(logs.tag,2)
@@ -226,9 +228,11 @@ try {
        assert(!await page.evaluate(()=>document.body.scrollWidth>innerWidth),path+' overflow at '+width)
        if(!path.endsWith('/'))continue
        assert.equal(await find('article').count(),5)
-       assert.equal(await find('#international li:visible').count(),36)
+       assert.equal(await find('.foot-top nav a').count(),10)
+       assert.equal(await find('footer h2').textContent(),path==='/es/'?'Enseñamos a la inteligencia artificial a hablar odontología.':'We teach artificial intelligence to speak dentistry.')
+       assert.equal(await find('#international li:visible').count(),38)
        assert.equal(await find('#reach-title').textContent(),path==='/es/'?'Nacimos en España. Pensamos en global.':'Born in Spain. Thinking globally.')
-       assert.equal(await find('.tally strong').textContent(),'36')
+       assert.equal(await find('.tally strong').textContent(),'38')
        assert.equal(await find('.reach-motto').textContent(),path==='/es/'?'Cinco continentes. Una misma visión.':'Five continents. One shared vision.')
        assert.equal(await find('.honour').count(),2)
        const es=path==='/es/'
