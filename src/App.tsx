@@ -111,12 +111,13 @@ export default function App({lang}:{lang:Language}) {
       <section id="contact">
         <div className="wrap arrive">
           <p className="label">{contact}</p>
-          <h2>{t('What are you','¿En qué')} <em>{t('working on?','estás trabajando?')}</em></h2>
+          <h2>{t('What if we could do','¿Y si hacemos posible')} <em>{t('what seems impossible today?','lo que todavía parece imposible?')}</em></h2>
+          <p className="contact-intro">{t('We’re drawn to tough questions, unsolved problems and ideas that could transform our profession. If you have one in mind, we have a lot to talk about.','Nos interesan las preguntas difíciles, los desafíos pendientes y las ideas capaces de transformar nuestra profesión. Si tienes una de ellas, tenemos mucho de qué hablar.')}</p>
           <div className="links">
             <a href={'mailto:'+email}>{email} <Arrow/></a>
             <a href={'https://wa.me/'+phone}>WhatsApp <Arrow/></a>
           </div>
-          <p>{t('For product and partnership enquiries. Please leave out patient information.','Para consultas sobre productos y colaboraciones. Evita enviar información de pacientes.')}</p>
+          <p>{t('Please leave out patient information.','Evita enviar información de pacientes.')}</p>
         </div>
       </section>
     </main>
