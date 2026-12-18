@@ -65,6 +65,40 @@ function animatePlate(el:HTMLElement) {
   observer.observe(el)
 }
 
+// The static total remains readable without JS and by assistive technology.
+function countCountries(tally:HTMLElement){
+  const final=tally.querySelector('strong')!
+  const number=tally.querySelector('span')!
+  const total=Number(final.textContent)
+  if(reduced.matches)return
+  let frame=0
+  function finish(){
+    cancelAnimationFrame(frame)
+    number.hidden=true
+    tally.classList.remove('counting')
+    observer.disconnect()
+    reduced.removeEventListener('change',finish)
+  }
+  const observer=new IntersectionObserver(([entry])=>{
+    if(entry.intersectionRatio<.35)return
+    observer.disconnect()
+    const start=performance.now()
+    const tick=(now:number)=>{
+      const t=Math.max(0,Math.min(1,(now-start)/1480))
+      if(t>=1){finish();return}
+      const n=String(Math.floor(total*(1-(1-t)**2)))
+      if(number.textContent!==n)number.textContent=n
+      frame=requestAnimationFrame(tick)
+    }
+    tick(start)
+  },{threshold:.35})
+  number.textContent='0'
+  number.hidden=false
+  tally.classList.add('counting')
+  reduced.addEventListener('change',finish)
+  observer.observe(tally)
+}
+
 // Orthographic projection. Country centres and land are in the same rotating frame.
 function globe(){
   const section=document.querySelector<HTMLElement>('#international')!
@@ -84,7 +118,29 @@ function globe(){
     const lat=90-i*1.5,n=Math.round(240*cos(lat*rad))
     return [...row].map(c=>vector((c.charCodeAt(0)-64)/n*360-180,lat))
   })
-  const markers=regions.flatMap((region,i)=>region.countries.map(([,lon,lat])=>({pos:vector(lon,lat),i})))
+  countCountries(section.querySelector<HTMLElement>('.tally')!)
+  const intro=stage.querySelector<HTMLElement>('.reach-intro')!
+  const places=regions.flatMap((region,i)=>region.countries.map(([code,lon,lat],order)=>({
+    code,pos:vector(lon,lat),i,order
+  })))
+  const origin=places.find(p=>p.code==='ES')!.pos
+  // Sample an elevated great-circle arc once per destination in globe coordinates.
+  const markers=places.map(place=>{
+    const {pos,code}=place
+    const arc:number[][]=[]
+    if(code!=='ES'){
+      const angle=Math.acos(Math.max(-1,Math.min(1,pos.reduce((n,x,k)=>n+x*origin[k],0))))
+      const scale=1/sin(angle)
+      for(let j=0;j<=60;j++){
+        const t=j/60
+        const rise=1+Math.min(.13,angle*.115)*sin(t*PI)
+        arc.push(pos.map((x,k)=>rise*scale*(origin[k]*sin((1-t)*angle)+x*sin(t*angle))))
+      }
+    }
+    return {...place,arc}
+  })
+  let inView=false,started=-Infinity
+  const duration=2050
   const mesh=Array.from({length:18},(_,i)=>Array.from({length:121},(_,j)=>
     i<12?vector(i*30,j*1.5-90):vector(j*3-180,30*i-435)))
   const last=regions.length-1
@@ -97,7 +153,13 @@ function globe(){
   }
 
   // Cubic interpolation keeps angular velocity continuous across region boundaries.
-  function paint(value:number,entry=1){
+  function paint(value:number,entry=1,now=0){
+    const active=Math.round(value)
+    if(active!==selected){
+      select(active)
+      if(inView)started=now
+    }
+    const age=reduced.matches||!inView?Infinity:now-started
     const idx=Math.min(Math.floor(value),last-1)
     const phase=value-idx
     const [lon,lat]=regions[idx].view.map((a,i)=>{
@@ -107,7 +169,7 @@ function globe(){
       const v0=(b-prev)*.42,v1=(next-a)*.42
       return a+(b-a)*ease(phase)+phase*(1-phase)*(v0*(1-phase)-v1*phase)
     })
-    const angle=(lon-(1-entry)*48)*rad, tilt=(lat+(1-entry)*20)*rad
+    const angle=(lon+(1-entry)*80.5)*rad, tilt=(lat+(1-entry)*28)*rad
     const a=sin(angle),b=cos(angle),s=sin(tilt),c=cos(tilt)
     const radius=357+10*sin(phase*PI)**2+45*(1-entry)+24*ease(clamp(1-Math.abs(value-1)))
     const project=([x,y,z]:number[])=>{
@@ -156,7 +218,48 @@ function globe(){
     const ink=ctx.createLinearGradient(180,120,680,720)
     ink.addColorStop(0,'#ffe1cf');ink.addColorStop(1,'#e7959d')
     ctx.fillStyle=ink;ctx.fill()
-    for(const {pos,i} of markers){
+    // Fade routes between adjacent views. Hide line segments behind the sphere.
+    ctx.save()
+    ctx.lineJoin='round'
+    ctx.lineCap='round'
+    for(const {arc,i,order} of markers){
+      const strength=ease(clamp(1-Math.abs(value-i)))
+      if(!strength||!arc.length)continue
+      const elapsed=i===selected?age-order*40:Infinity
+      const progress=ease(clamp(elapsed/780))
+      const head=Math.round((arc.length-1)*progress)
+      let joined=false,hx=0,hy=0
+      ctx.beginPath()
+      for(const point of arc){
+        const [x,y,z]=project(point)
+        if(z<0 && (x-420)**2+(y-420)**2<radius**2){joined=false;continue}
+        if(joined)ctx.lineTo(x,y)
+        else ctx.moveTo(x,y)
+        joined=true
+      }
+      ctx.globalAlpha=strength*.58
+      ctx.lineWidth=1.6
+      ctx.strokeStyle='#ffcb9c'
+      ctx.stroke()
+      if(progress>0&&progress<1){
+        joined=false
+        ctx.beginPath()
+        for(let j=Math.max(0,head-6);j<=head;j++){
+          const [x,y,z]=project(arc[j])
+          if(z<0 && (x-420)**2+(y-420)**2<radius**2){joined=false;continue}
+          if(joined)ctx.lineTo(x,y)
+          else ctx.moveTo(x,y)
+          joined=true;hx=x;hy=y
+        }
+        ctx.globalAlpha=strength
+        ctx.strokeStyle='#fff4c9'
+        ctx.lineWidth=2.4
+        ctx.stroke()
+        if(joined)disk(hx,hy,3.8,'#fff7d8')
+      }
+    }
+    ctx.restore()
+    for(const {pos,i,order,code} of markers){
       const [x,y,z]=project(pos)
       if(z<=.025)continue
       const strength=ease(clamp(1-Math.abs(value-i)))
@@ -171,12 +274,28 @@ function globe(){
       }
       disk(x,y,size+1.6,'#a11232')
       disk(x,y,size,'#fff9e8')
+      // One soft ring on arrival. Spain stays distinct as the origin.
+      const pulse=clamp((age-(code==='ES'?0:780+order*40))/680)
+      if(i===selected&&pulse>0&&pulse<1){
+        ctx.save()
+        ctx.globalAlpha*=sin(pulse*PI)*.92
+        ctx.beginPath();circle(x,y,size*(1.15+3.3*pulse))
+        ctx.lineWidth=2.6*(1-pulse)+.6
+        ctx.strokeStyle='#ffe1b4'
+        ctx.stroke()
+        ctx.restore()
+      }
+      if(code==='ES'){
+        ctx.globalAlpha=clamp(z*7)
+        disk(x,y,10,'#7c142c')
+        disk(x,y,8,'#ffc383')
+        disk(x,y,4,'#fffbe6')
+      }
     }
     ctx.globalAlpha=1
-    select(Math.round(value))
   }
 
-// A native sticky section with one continuous coordinate for the globe,
+  // A native sticky section with one continuous coordinate for the globe,
   // the highlighted continent and its country list. Never intercept wheel/touch.
   section.classList.add('interactive','scrub')
   let pending=0,visible=false,position=-1,previousEntry=-1,previousTime=0
@@ -203,14 +322,15 @@ function globe(){
     const arriving=follow(previousEntry,entry,.004)
     if(reduced.matches){
       if(Math.round(target)!==selected || position<0)paint(Math.round(target))
-    }else if(next!==position || previousEntry!==arriving){
-      paint(next,arriving)
+    }else if(next!==position || previousEntry!==arriving || (inView && now-started<duration)){
+      paint(next,arriving,now)
     }
     previousEntry=arriving
     position=next
-    if(position!==target || previousEntry!==entry)schedule()
+    if(position!==target || previousEntry!==entry || (inView && !reduced.matches && now-started<duration))schedule()
   }
   function layout(){
+    stage.style.setProperty('--intro',intro.offsetHeight+'px')
     const bar=parseFloat(getComputedStyle(section).getPropertyValue('--bar'))
     // Allow excess height to scroll off the top before pinning the controls.
     // In particular, browser toolbars and zoom must never turn off the tour.
@@ -229,7 +349,17 @@ function globe(){
   window.addEventListener('resize',layout,{passive:true})
   reduced.addEventListener('change',()=>{position=-1;layout()})
   document.fonts.ready.then(layout)
-  if('ResizeObserver' in window)new ResizeObserver(layout).observe(stage)
+  if('ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(layout)).observe(stage)
+  // Only run the brief travelling lights when the globe itself reaches the viewport.
+  new IntersectionObserver(([entry])=>{
+    if(entry.intersectionRatio>=.38 && !inView){
+      inView=true
+      started=performance.now()
+      schedule()
+    }else if(!entry.isIntersecting){
+      inView=false
+    }
+  },{threshold:[0,.38]}).observe(canvas)
   new IntersectionObserver(([entry])=>{
     visible=entry.isIntersecting
     if(visible){previousTime=performance.now();schedule()}

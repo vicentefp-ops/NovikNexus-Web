@@ -107,7 +107,7 @@ const area=page.locator('#international')
   const codes=await area.locator('li[data-iso]').evaluateAll(nodes=>nodes.map(n=>n.dataset.iso).sort())
   assert.equal(codes.length,36)
   assert.equal(codes.join(' '),'AR AU BG BR BY CA CL CN CO DO EG ES FR GB GR HN HU IL IQ IT MX MY NL NZ PE PL PT SA SE SI SK TH TR US YE ZA')
-  assert.equal(await page.locator('#reach-title strong').innerText(),'36')
+  assert.equal(await page.locator('.tally strong').innerText(),'36')
   assert(await area.evaluate(el=>el.classList.contains('scrub')))
   const scrollToRegion=async i=>{
     await area.evaluate((el,progress)=>{
@@ -227,6 +227,9 @@ try {
        if(!path.endsWith('/'))continue
        assert.equal(await find('article').count(),5)
        assert.equal(await find('#international li:visible').count(),36)
+       assert.equal(await find('#reach-title').textContent(),path==='/es/'?'Nacimos en España. Pensamos en global.':'Born in Spain. Thinking globally.')
+       assert.equal(await find('.tally strong').textContent(),'36')
+       assert.equal(await find('.reach-motto').textContent(),path==='/es/'?'Cinco continentes. Una misma visión.':'Five continents. One shared vision.')
        assert.equal(await find('.honour').count(),2)
        const es=path==='/es/'
        assert.equal(await find('#about h2').textContent(),es?'Dos reconocimientos. Y esto es solo el principio.':'Two honours. And this is just the beginning.')

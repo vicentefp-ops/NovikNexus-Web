@@ -8,13 +8,17 @@ export default function International({lang}:{lang:Language}) {
   return <section id="international" aria-labelledby="reach-title">
     <div className="atlas-stage">
       <div className="wrap atlas">
-        <div className="reach">
+        <div className="reach-intro">
           <p className="label">{es?'Alcance internacional':'International reach'}</p>
-          <h2 id="reach-title">
-            <span>{es?'Profesionales registrados en':'Registered professionals in'}</span>
-            <strong>{totalCountries}</strong> <em>{es?'países':'countries'}</em>
-          </h2>
-          <p className="source">Novik · PerioVox <span> / </span> <time dateTime="2026-12-18">{es?'Diciembre de 2026':'December 2026'}</time></p>
+          <h2 id="reach-title">{es?'Nacimos en España.':'Born in Spain.'} <em>{es?'Pensamos en global.':'Thinking globally.'}</em></h2>
+          <p className="reach-copy">{es?'Nacimos en España con la mirada puesta en el mundo. Hoy, profesionales de cinco continentes han dado el primer paso para descubrir nuestras soluciones de inteligencia artificial aplicada a la odontología.':'We started in Spain with our sights set on the world. Today, dental professionals on five continents have taken the first step towards discovering how we bring artificial intelligence to dentistry.'}</p>
+        </div>
+        <div className="reach">
+          <p className="reach-stat">
+            <span className="tally"><strong>{totalCountries}</strong><span aria-hidden="true" hidden/></span> <em>{es?'países.':'countries.'}</em>
+          </p>
+          <p className="reach-motto">{es?'Cinco continentes. Una misma visión.':'Five continents. One shared vision.'}</p>
+          <p className="source">{es?'Registros en Novik y PerioVox':'Novik and PerioVox registrations'} · <time dateTime="2026-12-18">{es?'Diciembre de 2026':'December 2026'}</time></p>
         </div>
         <div className="orbit" aria-hidden="true">
           <canvas width="840" height="840"/>
