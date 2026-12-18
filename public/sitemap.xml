@@ -1,21 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://noviknexus.com/</loc>
-    <lastmod>2026-04-27</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://noviknexus.com/privacy-policy.html</loc>
-    <lastmod>2026-04-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://noviknexus.com/terms-of-use.html</loc>
-    <lastmod>2026-04-27</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://noviknexus.com/</loc><xhtml:link rel="alternate" hreflang="en" href="https://noviknexus.com/"/><xhtml:link rel="alternate" hreflang="es" href="https://noviknexus.com/es/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://noviknexus.com/"/></url>
+  <url><loc>https://noviknexus.com/es/</loc><xhtml:link rel="alternate" hreflang="en" href="https://noviknexus.com/"/><xhtml:link rel="alternate" hreflang="es" href="https://noviknexus.com/es/"/><xhtml:link rel="alternate" hreflang="x-default" href="https://noviknexus.com/"/></url>
+  <url><loc>https://noviknexus.com/privacy-policy.html</loc><xhtml:link rel="alternate" hreflang="en" href="https://noviknexus.com/privacy-policy.html"/><xhtml:link rel="alternate" hreflang="es" href="https://noviknexus.com/es/privacy-policy.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://noviknexus.com/privacy-policy.html"/></url>
+  <url><loc>https://noviknexus.com/es/privacy-policy.html</loc><xhtml:link rel="alternate" hreflang="en" href="https://noviknexus.com/privacy-policy.html"/><xhtml:link rel="alternate" hreflang="es" href="https://noviknexus.com/es/privacy-policy.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://noviknexus.com/privacy-policy.html"/></url>
+  <url><loc>https://noviknexus.com/terms-of-use.html</loc><xhtml:link rel="alternate" hreflang="en" href="https://noviknexus.com/terms-of-use.html"/><xhtml:link rel="alternate" hreflang="es" href="https://noviknexus.com/es/terms-of-use.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://noviknexus.com/terms-of-use.html"/></url>
+  <url><loc>https://noviknexus.com/es/terms-of-use.html</loc><xhtml:link rel="alternate" hreflang="en" href="https://noviknexus.com/terms-of-use.html"/><xhtml:link rel="alternate" hreflang="es" href="https://noviknexus.com/es/terms-of-use.html"/><xhtml:link rel="alternate" hreflang="x-default" href="https://noviknexus.com/terms-of-use.html"/></url>
 </urlset>

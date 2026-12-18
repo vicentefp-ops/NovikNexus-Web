@@ -1,24 +1,25 @@
-import tailwindcss from '@tailwindcss/vite';
-import react from '@vitejs/plugin-react';
-import path from 'path';
-import {defineConfig, loadEnv} from 'vite';
+import { defineConfig } from 'vite'
+import { readFileSync } from 'node:fs'
 
-export default defineConfig(({mode}) => {
-  const env = loadEnv(mode, '.', '');
-  return {
-    plugins: [react(), tailwindcss()],
-    define: {
-      'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY),
-    },
-    resolve: {
-      alias: {
-        '@': path.resolve(__dirname, '.'),
-      },
-    },
-    server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
-      hmr: process.env.DISABLE_HMR !== 'true',
-    },
-  };
-});
+// Preserve the production tag verbatim in dist. Local servers exercise the
+// very same dataLayer queue without loading Google or sending test traffic.
+function offline(html:string) {
+  return html.replace(/<script async src="https:\/\/www\.googletagmanager\.com\/gtag\/js[^"]+"><\/script>/, '')
+}
+export default defineConfig({
+  appType: 'mpa',
+  build: { rollupOptions: { input: ['index.html','es/index.html'] } },
+  plugins: [{
+    name: 'local-only-no-analytics',
+    apply: 'serve',
+    transformIndexHtml: offline,
+    configurePreviewServer(server) {
+      server.middlewares.use((req,res,next)=>{
+        const path = req.url?.split('?')[0] ?? ''
+        if (!/^\/(es\/)?(index\.html)?$/.test(path)) return next()
+        res.setHeader('Content-Type','text/html; charset=utf-8')
+        res.end(offline(readFileSync(path.startsWith('/es/') ? 'dist/es/index.html':'dist/index.html','utf8')))
+      })
+    }
+  }]
+})

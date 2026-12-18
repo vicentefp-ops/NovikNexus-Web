@@ -1,20 +1,23 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Novik Nexus
 
-# Run and deploy your AI Studio app
+Bilingual corporate website, built with React, TypeScript and Vite. Node 24 and npm are sufficient. No API credentials are required.
 
-This contains everything you need to run your app locally.
+## Local review
 
-View your app in AI Studio: https://ai.studio/apps/6f637669-451c-42cb-a8af-f1078972d60e
+1. Run `npm ci`, then `npm run lint` and `npm run build`.
+2. Run `npm run preview -- --port 4179`. Open http://127.0.0.1:4179/ or http://127.0.0.1:4179/es/.
+3. Run `npm test` with Chrome installed. The test serves dist from disk in an isolated browser. With WebKit installed for Playwright, also run `node scripts/verify.mjs --webkit`.
 
-## Run Locally
+The Vite preview and development servers omit the Google loader. The production files in dist include the actual tag. Use the preview command for local review. The test browser intercepts the Google request and inspects the queue without sending any hits. Never use real case data for testing.
 
-**Prerequisites:**  Node.js
+## Editing
 
+- Edit src/content.ts, src/App.tsx and src/components for copy, layout and line studies. The React components are rendered at build time. There is no client-side React hydration. Run npm run generate after editing templates in development.
+- scripts/generate.tsx creates both entry points, the public legal pages from the bilingual originals in legal/, the sitemap, llms.txt and the illustrations. src/main.ts provides optional playback, navigation and preference controls. src/measurement.html preserves the original Google tag. Do not duplicate it in the runtime.
+- The HTML inputs and generated legal pages are build outputs. The original hero is public/pexels-cottonbro-8090293.jpg. The two H.264 loops and WebP posters are already included. To reproduce them locally, run scripts/render.py with Python 3.12, NumPy, OpenCV and imageio-ffmpeg. This is separate from the website build.
+- scripts/capture.mjs uses the local preview on port 4179 and Chrome to generate two social cards in public/ and visual review files in output/playwright/. Rebuild after changing social cards.
+- Product references are https://novik.ai/, https://periovox.ai/ and https://chromic.ai/. Chromic uses its own /assets/logo-stacked-vector.svg?v=contrast-2. Implantik uses the supplied original JPEG. Describe Implantik as a project in development until release is confirmed.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Release
+
+The existing main branch integration builds the site on Vercel. Only dist is served. Keep the primary domain and the www redirect independent from the application build. For an emergency rollback use the previous verified production deployment in the Vercel project. Revert the corresponding Git commit without rewriting history.

@@ -1,22 +1,25 @@
 # Novik Nexus
 
-> Novik Nexus, S.L. builds AI software for dental professionals. It is a technology company, not a dental clinic. Used by professionals in 25+ countries.
+> Novik Nexus, S.L. · info@noviknexus.com · +34690957910
 
-- Legal name: Novik Nexus, S.L.
-- VAT/NIF: B24836553
-- Registered address: C/ De la Cruz, 2 Entlo., 30820 Alcantarilla, Murcia, Spain
-- Email: info@noviknexus.com
-- Phone: +34 690 957 910
-- Website: https://noviknexus.com/
-- Legal: https://noviknexus.com/privacy-policy.html
-- Terms: https://noviknexus.com/terms-of-use.html
+## [Novik Nexus · English](https://noviknexus.com/)
 
-## Products
+Novik Nexus is a dental software company based in Alcantarilla, Spain. We work with dental teams internationally.
 
-- [Novik AI](https://novik.ai/) — Clinical decision-support assistant for dental professionals. It supports review of de-identified medical history, medications and planned dental procedures. Diagnosis and treatment decisions remain with the treating clinician. Core functionality is free during open beta. No HIPAA certification is claimed. Do not enter patient identifiers.
-- [PerioVox](https://periovox.ai/) — Free AI voice periodontal charting. Free today and forever. Dictation in 97 languages; interface in Spanish, English and French. Runs in the browser with a usual probe and a compatible microphone. An Orca plugin is coming soon and is not described as already available to all clinics.
-- [Chromic](https://chromic.ai/) — Teeth whitening follow-up for clinics, clinic networks and whitening brands, using a reference card, a patient app and professional portals. eWID is a photographic estimate, not a VITA shade or a diagnosis. Clinical decisions remain with the dental professional. Card sales are not open yet. App downloads are not available yet.
+- [Novik](https://novik.ai/) — Open beta. Novik helps dentists review a de-identified medical history, a medication list and a planned procedure together. Its AI assistant flags potential risks and brings together references for the dentist to check.
+- [PerioVox](https://periovox.ai/) — Free access. Dentists and hygienists use their usual probe and call out pocket depths. PerioVox enters the measurements in a periodontal chart in the browser. They can correct a value or compare visits tooth by tooth.
+- [Chromic](https://chromic.ai/) — Demo. Chromic pairs a reference card and guided photographs with a clinic portal. The demo shows how a dental team could follow photographic estimates of changes in whiteness alongside patient-reported sensitivity.
+- [Implantik](https://noviknexus.com/#implantik) — In development. When the implant record is missing, where do you start? We are developing a prototype to compare details from X-rays and the implant connection with manufacturer catalogues. A professional would need to verify any candidate match.
 
-## Languages
+[Privacy / Privacidad](https://noviknexus.com/privacy-policy.html) · [Terms / Términos](https://noviknexus.com/terms-of-use.html)
 
-Public company pages on this domain are primarily in English. Product websites are available in English and Spanish (and, for the PerioVox application interface, French).
+## [Novik Nexus · Español](https://noviknexus.com/es/)
+
+Novik Nexus es una empresa de software dental con sede en Alcantarilla, Murcia. Trabajamos con equipos de odontología de distintos países.
+
+- [Novik](https://novik.ai/es) — Beta abierta. Novik ayuda al odontólogo a revisar los antecedentes sin datos identificativos, la medicación y el procedimiento previsto. Su asistente de IA señala posibles riesgos y reúne referencias para que el profesional las contraste.
+- [PerioVox](https://periovox.ai/es/) — Acceso gratuito. El dentista o higienista dicta las profundidades de sondaje con su sonda habitual. PerioVox las coloca en el periodontograma desde el navegador y permite corregir una cifra o comparar dos visitas diente a diente.
+- [Chromic](https://chromic.ai/es/) — Demostración. Chromic combina una tarjeta de referencia, fotografías guiadas y un portal para la clínica. La demostración ilustra cómo seguir los cambios estimados de blancura junto a la sensibilidad que comunica el paciente.
+- [Implantik](https://noviknexus.com/es/#implantik) — En desarrollo. Cuando falta la ficha del implante, ¿por dónde empezar? Estamos desarrollando un prototipo para contrastar detalles de las radiografías y de la conexión con catálogos de fabricantes. Las posibles coincidencias requieren revisión profesional.
+
+[Privacy / Privacidad](https://noviknexus.com/es/privacy-policy.html) · [Terms / Términos](https://noviknexus.com/es/terms-of-use.html)

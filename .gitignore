@@ -6,3 +6,15 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Rendered by npm run generate
+/index.html
+/es/
+/public/es/
+/public/novik.svg
+/public/periovox.svg
+/public/chromic.svg
+/public/implantik.svg
+/public/*-LICENSE.txt
+/public/*.html
+/output/
