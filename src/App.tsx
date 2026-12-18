@@ -32,7 +32,7 @@ export default function App({lang}:{lang:Language}) {
           <a href="#ecosystem">{t('Products','Productos')}</a>
           <a href="#about">{t('Awards','Premios')}</a>
           <a href="#international">{t('Countries','Países')}</a>
-          <a href="#questions">{t('Questions','Preguntas')}</a>
+          <a href="#questions">{t('Vision','Visión')}</a>
           <a className="mobile-contact" href="#contact">{contact}</a>
         </nav>
         <div className="tools">
@@ -104,9 +104,17 @@ export default function App({lang}:{lang:Language}) {
       </section>
       <Awards lang={lang}/>
       <International lang={lang}/>
-      <section className="wrap questions" id="questions">
-        <h2 className="arrive">{t('Questions','Preguntas')}<em>.</em></h2>
-        <div>{page.questions.map(([q,a])=><details key={q}><summary>{q}<span aria-hidden="true"/></summary><p>{a}</p></details>)}</div>
+      <section className="wrap questions" id="questions" aria-labelledby="vision-title">
+        <div className="arrive">
+          <p className="label">{t('Frequently asked questions','Preguntas frecuentes')}</p>
+          <h2 id="vision-title">{page.visionTitle[0]} <em>{page.visionTitle[1]}.</em></h2>
+        </div>
+        <div>{page.questions.map(([question,...paragraphs])=>
+          <details key={question}>
+            <summary>{question}<span aria-hidden="true"/></summary>
+            {paragraphs.map(text=><p key={text}>{text}</p>)}
+          </details>
+        )}</div>
       </section>
       <section id="contact">
         <div className="wrap arrive">

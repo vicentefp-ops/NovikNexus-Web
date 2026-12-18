@@ -105,9 +105,9 @@ async function verifyMotion() {
 const area=page.locator('#international')
   const globe=area.locator('canvas')
   const codes=await area.locator('li[data-iso]').evaluateAll(nodes=>nodes.map(n=>n.dataset.iso).sort())
-  assert.equal(codes.length,33)
-  assert.equal(codes.join(' '),'AR AU BG BR BY CA CL CN CO DO EG ES FR GB GR HU IL IQ IT MX MY NL NZ PE PT SA SI SK TH TR US YE ZA')
-  assert.equal(await page.locator('#reach-title strong').innerText(),'33')
+  assert.equal(codes.length,36)
+  assert.equal(codes.join(' '),'AR AU BG BR BY CA CL CN CO DO EG ES FR GB GR HN HU IL IQ IT MX MY NL NZ PE PL PT SA SE SI SK TH TR US YE ZA')
+  assert.equal(await page.locator('#reach-title strong').innerText(),'36')
   assert(await area.evaluate(el=>el.classList.contains('scrub')))
   const scrollToRegion=async i=>{
     await area.evaluate((el,progress)=>{
@@ -127,7 +127,7 @@ const area=page.locator('#international')
     const box=await globe.boundingBox()
     assert(box.x>=-1 && box.x+box.width<=391 && box.y>65 && box.y+box.height<844)
     const panel=area.locator('[data-panel]:not([hidden])')
-    assert.equal(await panel.locator('li').count(),[9,12,2,8,2][index])
+    assert.equal(await panel.locator('li').count(),[10,14,2,8,2][index])
     assert(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1))
   }
   await area.locator('[data-region="2"]').click()
@@ -136,7 +136,7 @@ const area=page.locator('#international')
   await area.locator('.skip-atlas').click()
   await page.waitForURL('**/#questions')
   await page.close()
-  console.log('Both marks, all five animations, 33 country markers and reversible scroll OK')
+  console.log('Both marks, all five animations, 36 country markers and reversible scroll OK')
 
 }
 try {
@@ -226,7 +226,7 @@ try {
        assert(!await page.evaluate(()=>document.body.scrollWidth>innerWidth),path+' overflow at '+width)
        if(!path.endsWith('/'))continue
        assert.equal(await find('article').count(),5)
-       assert.equal(await find('#international li:visible').count(),33)
+       assert.equal(await find('#international li:visible').count(),36)
        assert.equal(await find('.honour').count(),2)
        assert.equal(await find('details').count(),4)
        const data=JSON.parse(await find('script[type="application/ld+json"]').textContent())
@@ -239,8 +239,10 @@ try {
        for(const description of descriptions)assert(overview.includes(description))
        assert.equal(entry.headline,(await find('h1').textContent()).trim())
        assert.deepEqual(entry.citation,await find('a.honour').evaluateAll(as=>as.map(a=>a.href)))
+       assert.equal(entry.hasPart.name,await find('#vision-title').textContent())
+       for(const q of entry.hasPart.mainEntity)assert(overview.includes(q.name+' '+q.acceptedAnswer.text))
        assert.deepEqual(entry.hasPart.mainEntity.map(q=>[q.name,q.acceptedAnswer.text]),
-          await find('details').evaluateAll(els=>els.map(e=>[e.querySelector('summary').textContent,e.querySelector('p').textContent])))
+          await find('details').evaluateAll(els=>els.map(e=>[e.querySelector('summary').textContent,[...e.querySelectorAll('p')].map(p=>p.textContent).join(' ')])))
        assert.equal(data['@graph'][0].brand.length,5)
        for(const el of ['meta[property="og:image"]','meta[name="twitter:image"]'])assert(existsSync(pathFor(new URL(await find(el).getAttribute('content')))))
        await find('summary').first().click()

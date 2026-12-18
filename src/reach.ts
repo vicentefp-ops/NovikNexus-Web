@@ -1,6 +1,6 @@
 // Approximate country centres for the illustration, never a user's coordinates.
 // 18 Dec 2026. Union of complete Novik profiles and complete PerioVox
-// registrations with a verified email. Only aggregate country codes are used.
+// registrations, including those pending email confirmation. Countries are counted once.
 type Region = {
   es: string
   en: string
@@ -10,12 +10,13 @@ type Region = {
 export const regions:Region[]=[
   {es:'América',en:'Americas',view:[-84,12],countries:[
     ['AR',-64,-36],['BR',-51,-11],['CA',-108,56],['CL',-71,-31],
-    ['CO',-74,4],['US',-100,39],['MX',-102,23],['PE',-75,-10],['DO',-70,19]
+    ['CO',-74,4],['US',-100,39],['HN',-86.5,14.8],['MX',-102,23],['PE',-75,-10],['DO',-70,19]
   ]},
   {es:'Europa',en:'Europe',view:[12,47],countries:[
     ['BY',28,54],['BG',25,42.7],['SK',19.5,48.8],['SI',14.8,46.2],
     ['ES',-3.5,40],['FR',2,46.5],['GR',22,39],['HU',19.4,47.1],
-    ['IT',12.6,42.8],['NL',5.5,52.2],['PT',-8,39.6],['GB',-2.8,54]
+    ['IT',12.6,42.8],['NL',5.5,52.2],['PL',19.1,52],['PT',-8,39.6],
+    ['GB',-2.8,54],['SE',15.5,61.5]
   ]},
   {es:'África',en:'Africa',view:[21,1],countries:[
     ['EG',29,26],['ZA',25,-29]

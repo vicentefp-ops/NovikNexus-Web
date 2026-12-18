@@ -2,6 +2,7 @@ import {parse, serialize, type DefaultTreeAdapterTypes} from 'parse5'
 import {renderToStaticMarkup as render} from 'react-dom/server'
 import {mkdirSync,readFileSync,writeFileSync,copyFileSync} from 'node:fs'
 import {base, brand, origin, email, phone, pages, products, type Language} from '../src/content'
+import {regions} from '../src/reach'
 import App from '../src/App'
 import {honours} from '../src/components/Awards'
 import {Study} from '../src/components/Study'
@@ -51,8 +52,8 @@ function Head({lang}:{lang:Language}) {
       {'@type':'WebSite','@id':site,name:brand,url:origin+'/',publisher:{'@id':company},inLanguage:locales},
       {'@type':'WebPage','@id':here+'#page',url:here,name:title,headline:headline.join(' ')+'.',description:summary,inLanguage:lang,
         citation:honours.map(h=>h.url),
-        hasPart:{'@type':'WebPageElement','@id':here+'#questions',name:lang==='es'?'Preguntas':'Questions',
-          mainEntity:questions.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))},
+        hasPart:{'@type':'WebPageElement','@id':here+'#questions',name:pages[lang].visionTitle.join(' ')+'.',
+          mainEntity:questions.map(([name,...paragraphs])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text:paragraphs.join(' ')}}))},
         about:{'@id':company},isPartOf:{'@id':site},publisher:{'@id':company},image,
         mainEntity:{'@type':'ItemList',itemListElement:items.map((p,i)=>({
           '@type':'ListItem',position:i+1,name:p.name,description:productDescription(p),url:here+'#'+p.id
@@ -114,10 +115,16 @@ const siteMap=['',...legal].flatMap(file=>locales.map(lang=>
   '  <url><loc>'+url(lang,file)+'</loc>'+render(<>{alternatives(file)}</>).replaceAll('<link ','<xhtml:link ').replaceAll('hrefLang','hreflang')+'</url>'
 ))
 writeFileSync('public/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+siteMap.join('\n')+'\n</urlset>\n')
+function countryList(lang:Language){
+  const names=new Intl.DisplayNames(lang,{type:'region'})
+  return regions.map(region=>'- '+region[lang]+' · '+region.countries.map(([code])=>names.of(code)!)
+    .sort((a,b)=>a.localeCompare(b,lang)).join(', ')).join('\n')
+}
 const overview=locales.map(lang=>[
   '## [Novik Nexus · '+(lang==='en'?'English':'Español')+']('+url(lang)+')',
   pages[lang].intro,
-  '['+(lang==='en'?'International reach':'Alcance internacional')+']('+url(lang)+'#international) · '+pages[lang].questions[1][1],
+  '['+(lang==='en'?'International reach':'Alcance internacional')+']('+url(lang)+'#international)\n'+countryList(lang),
+  '['+pages[lang].visionTitle.join(' ')+'.]('+url(lang)+'#questions)\n'+pages[lang].questions.map(([q,...answer])=>'- '+q+' '+answer.join(' ')).join('\n'),
   honours.map(h=>'- Novik · ['+h.name+']('+h.url+') · '+h[lang][0]+' · '+h[lang][1]+' (2025)').join('\n'),
   products(lang).map(p=>'- ['+p.name+']('+(p.url??url(lang)+'#'+p.id)+') — '+productDescription(p)).join('\n'),
   '[Privacy / Privacidad]('+url(lang,legal[0])+') · [Terms / Términos]('+url(lang,legal[1])+')'

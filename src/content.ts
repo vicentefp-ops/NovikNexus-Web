@@ -11,11 +11,29 @@ export const pages = {
     title: 'AI Dental Software for Digital Dentistry | Novik Nexus',
     summary: 'Explore dental software from Novik Nexus for medication review, voice periodontal charting and teeth whitening follow-up with Novik, PerioVox and Chromic.',
     intro: 'Novik Nexus is a dental software company based in Alcantarilla, Murcia, Spain. It develops Novik, PerioVox and Chromic and is researching implant identification and 3D facial scanning.',
+    visionTitle: ['The vision behind the', 'technology'],
     questions: [
-      ['What is the difference between Novik Nexus and Novik?', 'Novik Nexus is the company behind Novik, PerioVox and Chromic. Novik is its AI assistant for reviewing medical history and medication before dental procedures. PerioVox is for voice periodontal charting, and Chromic tracks teeth whitening.'],
-      ['How is international reach measured?', 'In December 2026, professionals registered with Novik or PerioVox reported '+totalCountries+' distinct countries. We counted each country once, using completed Novik profiles and completed PerioVox registrations with verified email addresses. The map shows countries only.'],
-      ['Which tools can I use today?', 'Novik is in open beta and PerioVox is available free in the browser. You can explore Chromic through a demo with fictional data. Implantik is a prototype and Dermik is a research project. Neither is available for clinical use.'],
-      ['How can my organisation work with you?', 'Clinics, universities and dental software teams can contact us in English or Spanish. Tell us which product interests you and how you would like to use it, for example to teach periodontal charting or discuss an integration.']
+      [
+        'What drives Novik Nexus?',
+        'A belief we’ve shared from day one. Artificial intelligence has the potential to transform dentistry, and we want to play an active part in that transformation.',
+        'Novik Nexus is the company behind Novik, PerioVox, Chromic, Implantik and Dermik. All five projects share the ambition to explore what becomes possible when science, technology and clinical practice come together.'
+      ],
+      [
+        'How far has our technology reached?',
+        'What began in Spain has crossed borders. Professionals from '+totalCountries+' countries across five continents have registered with Novik or PerioVox.',
+        'That international reach reinforces our belief that dentists around the world face many of the same challenges and that technology can help us address them wherever we practise.',
+        'As of December 2026, we count each country listed in a completed Novik profile or PerioVox registration once. This includes PerioVox registrations awaiting email confirmation.'
+      ],
+      [
+        'How much of the future can you experience today?',
+        'Some of the ideas we once imagined are already within reach. Novik is in open beta, PerioVox is free to use and Chromic offers an interactive demo.',
+        'Our next steps are implant identification with Implantik and 3D facial analysis with Dermik. Implantik is in development and Dermik is a research project. Neither is available for clinical use.'
+      ],
+      [
+        'Could we make the next breakthrough together?',
+        'We believe the most transformative ideas emerge when people with different perspectives come together around a shared ambition.',
+        'We welcome collaborations with clinicians, practices, universities, research centres and technology companies keen to explore new applications of artificial intelligence in dentistry. If you share our vision, we’d love to hear from you.'
+      ]
     ]
   },
   es: {
@@ -23,11 +41,29 @@ export const pages = {
     title: 'Software dental e IA para odontología | Novik Nexus',
     summary: 'Conoce el software dental de Novik Nexus para revisar medicación, dictar el periodontograma y seguir el blanqueamiento con Novik, PerioVox y Chromic.',
     intro: 'Novik Nexus es una empresa de software dental con sede en Alcantarilla, Murcia, España. Desarrolla Novik, PerioVox y Chromic e investiga la identificación de implantes y el escaneo facial 3D.',
+    visionTitle: ['La visión detrás de la', 'tecnología'],
     questions: [
-      ['¿Qué diferencia hay entre Novik Nexus y Novik?', 'Novik Nexus es la empresa que desarrolla Novik, PerioVox y Chromic. Novik es su asistente de IA para revisar los antecedentes y la medicación antes de un procedimiento dental. PerioVox permite dictar el periodontograma y Chromic ayuda a seguir el blanqueamiento.'],
-      ['¿Cómo se calcula el alcance internacional?', 'En diciembre de 2026, los profesionales registrados en Novik o PerioVox declararon '+totalCountries+' países distintos. Contamos una sola vez cada país de los perfiles completos de Novik y de los registros completos de PerioVox con correo verificado. El mapa muestra únicamente países.'],
-      ['¿Qué herramientas puedo utilizar hoy?', 'Novik está en beta abierta y PerioVox se puede utilizar gratis desde el navegador. Chromic ofrece una demostración con datos ficticios. Implantik es un prototipo y Dermik está en fase de investigación. Estos dos últimos proyectos aún no están disponibles para uso clínico.'],
-      ['¿Cómo podemos colaborar con Novik Nexus?', 'Atendemos en español e inglés a clínicas, universidades y empresas de software dental. Cuéntanos qué producto te interesa y para qué te gustaría utilizarlo, por ejemplo, para enseñar sondaje periodontal o estudiar una integración.']
+      [
+        '¿Qué hay detrás de Novik Nexus?',
+        'Una convicción que compartimos desde el primer día. La inteligencia artificial tiene el potencial de transformar profundamente la odontología y queremos ser parte activa de esa transformación.',
+        'Novik Nexus es la compañía que impulsa Novik, PerioVox, Chromic, Implantik y Dermik. Los cinco proyectos comparten la ambición de explorar nuevas posibilidades en la intersección entre ciencia, tecnología y práctica clínica.'
+      ],
+      [
+        '¿Hasta dónde ha llegado nuestra tecnología?',
+        'Lo que empezó en España ya ha cruzado fronteras. Profesionales de '+totalCountries+' países de los cinco continentes se han registrado en Novik o PerioVox.',
+        'Esta dimensión internacional refuerza nuestra convicción de que muchos de los desafíos de la odontología son universales y de que la tecnología puede ayudarnos a abordarlos desde cualquier lugar del mundo.',
+        'A diciembre de 2026, contamos una sola vez cada país declarado en los perfiles completos de Novik o en las altas completas de PerioVox. Incluimos las altas de PerioVox con el correo pendiente de confirmar.'
+      ],
+      [
+        '¿Qué parte del futuro puedes experimentar hoy?',
+        'Algunas de las ideas que imaginamos ya están al alcance de los profesionales. Novik se encuentra en beta abierta, PerioVox está disponible de forma gratuita y Chromic permite explorar su tecnología mediante una demostración interactiva.',
+        'Nuestros próximos pasos son la identificación de implantes con Implantik y el análisis facial tridimensional con Dermik. Implantik está en desarrollo y Dermik en fase de investigación. Ninguno de los dos está disponible todavía para uso clínico.'
+      ],
+      [
+        '¿Podemos construir juntos el próximo avance?',
+        'Creemos que las ideas más transformadoras surgen cuando se encuentran personas con perspectivas diferentes y una ambición compartida.',
+        'Estamos abiertos a colaborar con profesionales, clínicas, universidades, centros de investigación y empresas tecnológicas que quieran explorar nuevas aplicaciones de la inteligencia artificial en odontología. Si compartes nuestra visión, nos encantará conocerte.'
+      ]
     ]
   }
 }

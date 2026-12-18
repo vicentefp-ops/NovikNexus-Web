@@ -6,7 +6,18 @@
 
 Novik Nexus is a dental software company based in Alcantarilla, Murcia, Spain. It develops Novik, PerioVox and Chromic and is researching implant identification and 3D facial scanning.
 
-[International reach](https://noviknexus.com/#international) · In December 2026, professionals registered with Novik or PerioVox reported 33 distinct countries. We counted each country once, using completed Novik profiles and completed PerioVox registrations with verified email addresses. The map shows countries only.
+[International reach](https://noviknexus.com/#international)
+- Americas · Argentina, Brazil, Canada, Chile, Colombia, Dominican Republic, Honduras, Mexico, Peru, United States
+- Europe · Belarus, Bulgaria, France, Greece, Hungary, Italy, Netherlands, Poland, Portugal, Slovakia, Slovenia, Spain, Sweden, United Kingdom
+- Africa · Egypt, South Africa
+- Asia · China, Iraq, Israel, Malaysia, Saudi Arabia, Thailand, Türkiye, Yemen
+- Oceania · Australia, New Zealand
+
+[The vision behind the technology.](https://noviknexus.com/#questions)
+- What drives Novik Nexus? A belief we’ve shared from day one. Artificial intelligence has the potential to transform dentistry, and we want to play an active part in that transformation. Novik Nexus is the company behind Novik, PerioVox, Chromic, Implantik and Dermik. All five projects share the ambition to explore what becomes possible when science, technology and clinical practice come together.
+- How far has our technology reached? What began in Spain has crossed borders. Professionals from 36 countries across five continents have registered with Novik or PerioVox. That international reach reinforces our belief that dentists around the world face many of the same challenges and that technology can help us address them wherever we practise. As of December 2026, we count each country listed in a completed Novik profile or PerioVox registration once. This includes PerioVox registrations awaiting email confirmation.
+- How much of the future can you experience today? Some of the ideas we once imagined are already within reach. Novik is in open beta, PerioVox is free to use and Chromic offers an interactive demo. Our next steps are implant identification with Implantik and 3D facial analysis with Dermik. Implantik is in development and Dermik is a research project. Neither is available for clinical use.
+- Could we make the next breakthrough together? We believe the most transformative ideas emerge when people with different perspectives come together around a shared ambition. We welcome collaborations with clinicians, practices, universities, research centres and technology companies keen to explore new applications of artificial intelligence in dentistry. If you share our vision, we’d love to hear from you.
 
 - Novik · [Gaceta Dental](https://gacetadental.com/2025/09/mas-de-300-profesionales-celebraron-excelencia-odontologica-28-premios-gaceta-dental/) · Winner · Best Technological Advancement Award (2025)
 - Novik · [Barcelona Dental Show](https://www.dentalshowbcn.com/awards/) · Finalist · Fundació SCOE Award for Best Digital Innovation (2025)
@@ -23,7 +34,18 @@ Novik Nexus is a dental software company based in Alcantarilla, Murcia, Spain. I
 
 Novik Nexus es una empresa de software dental con sede en Alcantarilla, Murcia, España. Desarrolla Novik, PerioVox y Chromic e investiga la identificación de implantes y el escaneo facial 3D.
 
-[Alcance internacional](https://noviknexus.com/es/#international) · En diciembre de 2026, los profesionales registrados en Novik o PerioVox declararon 33 países distintos. Contamos una sola vez cada país de los perfiles completos de Novik y de los registros completos de PerioVox con correo verificado. El mapa muestra únicamente países.
+[Alcance internacional](https://noviknexus.com/es/#international)
+- América · Argentina, Brasil, Canadá, Chile, Colombia, Estados Unidos, Honduras, México, Perú, República Dominicana
+- Europa · Bielorrusia, Bulgaria, Eslovaquia, Eslovenia, España, Francia, Grecia, Hungría, Italia, Países Bajos, Polonia, Portugal, Reino Unido, Suecia
+- África · Egipto, Sudáfrica
+- Asia · Arabia Saudí, China, Irak, Israel, Malasia, Tailandia, Turquía, Yemen
+- Oceanía · Australia, Nueva Zelanda
+
+[La visión detrás de la tecnología.](https://noviknexus.com/es/#questions)
+- ¿Qué hay detrás de Novik Nexus? Una convicción que compartimos desde el primer día. La inteligencia artificial tiene el potencial de transformar profundamente la odontología y queremos ser parte activa de esa transformación. Novik Nexus es la compañía que impulsa Novik, PerioVox, Chromic, Implantik y Dermik. Los cinco proyectos comparten la ambición de explorar nuevas posibilidades en la intersección entre ciencia, tecnología y práctica clínica.
+- ¿Hasta dónde ha llegado nuestra tecnología? Lo que empezó en España ya ha cruzado fronteras. Profesionales de 36 países de los cinco continentes se han registrado en Novik o PerioVox. Esta dimensión internacional refuerza nuestra convicción de que muchos de los desafíos de la odontología son universales y de que la tecnología puede ayudarnos a abordarlos desde cualquier lugar del mundo. A diciembre de 2026, contamos una sola vez cada país declarado en los perfiles completos de Novik o en las altas completas de PerioVox. Incluimos las altas de PerioVox con el correo pendiente de confirmar.
+- ¿Qué parte del futuro puedes experimentar hoy? Algunas de las ideas que imaginamos ya están al alcance de los profesionales. Novik se encuentra en beta abierta, PerioVox está disponible de forma gratuita y Chromic permite explorar su tecnología mediante una demostración interactiva. Nuestros próximos pasos son la identificación de implantes con Implantik y el análisis facial tridimensional con Dermik. Implantik está en desarrollo y Dermik en fase de investigación. Ninguno de los dos está disponible todavía para uso clínico.
+- ¿Podemos construir juntos el próximo avance? Creemos que las ideas más transformadoras surgen cuando se encuentran personas con perspectivas diferentes y una ambición compartida. Estamos abiertos a colaborar con profesionales, clínicas, universidades, centros de investigación y empresas tecnológicas que quieran explorar nuevas aplicaciones de la inteligencia artificial en odontología. Si compartes nuestra visión, nos encantará conocerte.
 
 - Novik · [Gaceta Dental](https://gacetadental.com/2025/09/mas-de-300-profesionales-celebraron-excelencia-odontologica-28-premios-gaceta-dental/) · Ganador · Premio al Mejor Avance Tecnológico (2025)
 - Novik · [Barcelona Dental Show](https://www.dentalshowbcn.com/awards/) · Finalista · Premio Fundació SCOE a la Mejor Innovación Digital (2025)
