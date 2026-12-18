@@ -31,8 +31,8 @@ The existing main branch integration builds the site on Vercel. Only dist is ser
 
 ## Registration countries
 
-The 18 December 2026 fallback in src/reach-snapshot.json includes eight countries from completed Novik profiles and 38 from PerioVox. All eight overlap. This static snapshot also supplies the HTML, JSON-LD and llms.txt at build time. Refresh the snapshot and regenerate llms.txt when updating the baseline. Only aggregate ISO codes belong in the repository.
+PerioVox is the sole source for the globe, total, list and international FAQ. The 18 December 2026 fallback in src/reach-snapshot.json contains 38 unique country codes from its aggregate feed. The same snapshot supplies HTML, JSON-LD and llms.txt at build time. Refresh the snapshot and regenerate llms.txt when updating the baseline.
 
-While visible, the site checks the same-origin PerioVox proxy on load, on return and every minute. The source caches its public data for up to five minutes. It includes accounts awaiting email confirmation. The browser combines valid country lists, retaining prior data on failure. The Novik source is a verified snapshot until cloud publication is approved. No Chromic data is included.
+While visible, the site checks the same-origin PerioVox proxy on load, on return and every minute. The source caches its public data for up to five minutes. It includes accounts awaiting email confirmation. Each valid response replaces the previous country list, including removals. The browser ignores duplicate codes and retains the latest valid data on failure. No other application is queried.
 
 Run npm run build followed by node scripts/check-reach.mjs with Chrome installed to test the footer and simulated updates offline. The script intercepts external requests. Run npm test for full coverage.

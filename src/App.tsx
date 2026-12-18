@@ -37,9 +37,9 @@ export default function App({lang}:{lang:Language}) {
         </nav>
         <div className="tools">
           <div className="language" role="group" aria-label={t('Language','Idioma')}>
-            <a lang="en" href="/" hrefLang="en" aria-current={!es?'page':undefined} aria-label="English">EN</a>
+            <a lang="en" href="/" hrefLang="en" aria-current={!es?'page':undefined} aria-label="EN · English">EN</a>
             <span>/</span>
-            <a lang="es" href="/es/" hrefLang="es" aria-current={es?'page':undefined} aria-label="Español">ES</a>
+            <a lang="es" href="/es/" hrefLang="es" aria-current={es?'page':undefined} aria-label="ES · Español">ES</a>
           </div>
           <a href="#contact" className="contact">{contact} <Arrow/></a>
           <button id="toggle" hidden aria-label={t('Menu','Menú')} aria-controls="menu" aria-expanded="false"><i/><i/></button>
@@ -90,7 +90,7 @@ export default function App({lang}:{lang:Language}) {
               <button type="button" className="replay" hidden aria-label={t('Replay animation for ','Repetir animación de ')+p.name}>
                 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>
               </button>
-              {p.logo?<img className="product-logo" alt="" loading="lazy" src={p.logo}/>:<b className="research-name">Dermik</b>}
+              {p.logo?<img className="product-logo" alt="" loading="lazy" decoding="async" src={p.id==='novik'?'/brands/novik-192.webp':p.logo}/>:<b className="research-name">Dermik</b>}
             </div>
             <div className="story arrive">
               <div className="caption"><h3>{p.name}</h3><span>{p.status}</span></div>
@@ -151,9 +151,9 @@ export default function App({lang}:{lang:Language}) {
         </div>
         <div className="foot-controls">
           <div className="language" role="group" aria-label={t('Language','Idioma')}>
-            <a lang="en" href="/#footer" hrefLang="en" aria-current={!es?'page':undefined} aria-label="English">EN</a>
+            <a lang="en" href="/#footer" hrefLang="en" aria-current={!es?'page':undefined} aria-label="EN · English">EN</a>
             <span>/</span>
-            <a lang="es" href="/es/#footer" hrefLang="es" aria-current={es?'page':undefined} aria-label="Español">ES</a>
+            <a lang="es" href="/es/#footer" hrefLang="es" aria-current={es?'page':undefined} aria-label="ES · Español">ES</a>
           </div>
           <a className="to-top" href="#home">{t('Back to top','Volver arriba')} <Arrow direction="up"/></a>
         </div>

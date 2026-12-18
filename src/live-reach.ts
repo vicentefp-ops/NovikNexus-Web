@@ -1,9 +1,6 @@
 import {centres,groupCountries,regions} from './reach'
 import snapshot from './reach-snapshot.json'
 
-// Enable a Novik route only once the private publisher is approved and verified.
-const feeds:{periovox:string,novik?:string}={periovox:'/datos/periovox/'}
-type Feed=keyof typeof feeds
 export function readCodes(value:unknown){
   if(!value||typeof value!=='object')return
   const {version,updatedAt,countries}=value as Record<string,unknown>
@@ -35,34 +32,24 @@ function updateText(total:number){
 
 export function followReach(onChange:()=>void){
   if(location.protocol==='file:')return
-  const bySource={novik:snapshot.novik,periovox:snapshot.periovox}
-  const stamps={novik:0,periovox:0}
-  const ids=()=>Array.from(new Set([...bySource.novik,...bySource.periovox])).sort()
-  let key=ids().join(','),busy=false
+  let key=[...snapshot.periovox].sort().join(','),stamp=0,busy=false
   const lang=document.documentElement.lang
   const names=new Intl.DisplayNames(lang,{type:'region'})
-  async function load(name:Feed){
-    const controller=new AbortController()
-    const timer=setTimeout(()=>controller.abort(),8000)
-    try{
-      const response=await fetch(feeds[name]!,{credentials:'omit',signal:controller.signal})
-      if(!response.ok)return
-      const next=readCodes(await response.json())
-      if(!next||next.time<stamps[name])return
-      bySource[name]=next.codes
-      stamps[name]=next.time
-    }catch{ /* Keep the last valid data for this source. */ }
-    finally{clearTimeout(timer)}
-  }
   async function refresh(){
     if(document.hidden||busy)return
     busy=true
+    const controller=new AbortController()
+    const timer=setTimeout(()=>controller.abort(),8000)
     try{
-      await Promise.all((Object.keys(feeds) as Feed[]).map(load))
-      const codes=ids()
-      if(codes.join(',')===key)return
+      const response=await fetch('/datos/periovox/',{credentials:'omit',signal:controller.signal})
+      if(!response.ok)return
+      const next=readCodes(await response.json())
+      if(!next||next.time<stamp)return
+      const codes=next.codes.sort()
       const grouped=groupCountries(codes)
       if(grouped.some(r=>!r.countries.length))return
+      stamp=next.time
+      if(codes.join(',')===key)return
       grouped.forEach(({countries},i)=>{
         regions[i].countries=countries
         const rows=countries.map(([code])=>{
@@ -76,7 +63,8 @@ export function followReach(onChange:()=>void){
       updateText(codes.length)
       key=codes.join(',')
       onChange()
-    }finally{busy=false}
+    }catch{ /* Keep the last valid PerioVox list if the feed is unavailable. */ }
+    finally{clearTimeout(timer);busy=false}
   }
   void refresh()
   setInterval(refresh,60000)

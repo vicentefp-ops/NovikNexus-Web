@@ -62,6 +62,10 @@ function Head({lang}:{lang:Language}) {
   }
   return <>
     <meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2"/>
+    <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-italic.woff2"/>
+    <link rel="preload" as="image" media="(max-width:760px)" href="/focus-small.webp" fetchPriority="high"/>
+    <link rel="preload" as="image" media="(min-width:761px)" href="/focus.webp" fetchPriority="high"/>
     <title>{title}</title><meta name="description" content={summary}/>
     <meta name="author" content={brand}/><meta name="theme-color" content="#070708"/>
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"/>

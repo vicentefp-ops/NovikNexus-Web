@@ -1,10 +1,9 @@
-import {chromium,webkit} from 'playwright'
+import {chromium} from 'playwright'
 import {readFileSync,existsSync} from 'node:fs'
 import assert from 'node:assert/strict'
-const live=false
 const domain='https://noviknexus.com'
-for(const engine of ([chromium])){
- const browser=await engine.launch(engine===chromium?{channel:'chrome'}:{})
+{
+ const browser=await chromium.launch({channel:'chrome'})
  try {
   for (const lang of ['es/','']) {
    const page=await browser.newPage({reducedMotion:'no-preference', viewport:{width:lang?390:1440,height:lang?844:900},serviceWorkers:'block'})
@@ -12,7 +11,6 @@ for(const engine of ([chromium])){
    await page.route('**/*',async r=>{
     const loc=new URL(r.request().url())
     if(loc.origin!==domain)return r.abort()
-    if(live)return r.continue()
     const file='dist'+loc.pathname+(loc.pathname.endsWith('/')?'index.html':'')
     return existsSync(file)?r.fulfill({path:file}):r.abort()
    })
@@ -27,7 +25,9 @@ for(const engine of ([chromium])){
    await page.waitForTimeout(640)
    await page.waitForFunction(()=>!document.querySelector('.wordmark.scanning'))
    assert(call>=1)
-   const change=async (next,n)=>{
+   const source=await page.locator('#international .source').textContent()
+   assert(source.includes('PerioVox')&&!source.includes('Novik'))
+   const change=async (next,n,hasAustralia=false)=>{
     response=next
     const req=page.waitForResponse('**/datos/periovox/')
     await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
@@ -36,18 +36,20 @@ for(const engine of ([chromium])){
     assert.equal(await page.locator('.tally strong').textContent(),String(n))
     assert.equal(await page.locator('[data-iso]').count(),n)
     assert.equal(await page.locator('[data-iso=ES]').count(),1)
-    assert.equal(await page.locator('[data-iso=AU]').count(),1)
+    assert.equal(await page.locator('[data-iso=AU]').count(),Number(hasAustralia))
     const faq=await page.locator('#questions details').nth(1).locator('p').allTextContents()
-    assert(faq[0].includes(String(n)))
+    assert(faq[0].includes(String(n))&&faq[0].includes('PerioVox')&&!faq.join(' ').includes('Novik'))
     const schema=JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())
     assert.equal(schema['@graph'][2].hasPart.mainEntity[1].acceptedAnswer.text,faq.join(' '))
    }
-   await change({...baseline,countries:baseline.countries.filter(x=>x.code!=='AU').concat([{code:'JP'},{code:'ES'}])},39)
+   const withoutAU=baseline.countries.filter(x=>x.code!=='AU')
+   await change({...baseline,countries:withoutAU},37)
+   await change({...baseline,countries:withoutAU.concat([{code:'JP'},{code:'ES'}])},38)
    assert.equal(await page.locator('[data-iso=JP]').textContent(),lang?'Japón':'Japan')
-   await change({...baseline,countries:[{code:'ZZ'}]},39)
-   await change({...baseline,countries:[]},39)
-   await change(baseline,38)
-   console.log(lang||'en','simulated addition, duplicate, Novik only, invalid, empty, removal, FAQ and JSON-LD OK')
+   await change({...baseline,countries:[{code:'ZZ'}]},38)
+   await change({...baseline,countries:[]},38)
+   await change(baseline,38,true)
+   console.log(lang||'en','simulated addition, duplicate, PerioVox-only source, invalid, empty, removal, FAQ and JSON-LD OK')
    await page.close()
   }
  }finally{await browser.close()}

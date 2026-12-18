@@ -24,5 +24,5 @@ export function groupCountries(codes:string[]):Region[]{
   }
   return groups
 }
-export const regions=groupCountries([...fallback.periovox,...fallback.novik])
+export const regions=groupCountries(fallback.periovox)
 export const totalCountries=regions.reduce((n,r)=>n+r.countries.length,0)

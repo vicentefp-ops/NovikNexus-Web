@@ -27,10 +27,8 @@ function animatePlate(el:HTMLElement) {
   const canvas=el.querySelector('canvas')!
   const replay=el.querySelector('button')!
   const id=el.closest('article')!.id
-  const ctx=surface(canvas,640,380)
+  let context:CanvasRenderingContext2D|undefined
   let frame=0
-  ctx.lineWidth=1.25
-  ctx.lineJoin='round'
   function stop(){
     cancelAnimationFrame(frame)
     frame=0
@@ -38,6 +36,9 @@ function animatePlate(el:HTMLElement) {
   }
   function play(){
     if(reduced.matches || frame) return
+    const ctx=context??=surface(canvas,640,380)
+    ctx.lineWidth=1.25
+    ctx.lineJoin='round'
     const start=performance.now()
     let last=-100
     const render=(now:number)=>{
@@ -105,8 +106,7 @@ function globe(){
   const section=document.querySelector<HTMLElement>('#international')!
   const stage=section.querySelector<HTMLElement>('.atlas-stage')!
   const canvas=stage.querySelector('canvas')!
-  if(!canvas.getContext('2d'))return
-  const ctx=surface(canvas,840,840)
+  let context:CanvasRenderingContext2D|undefined
   const controls=Array.from(stage.querySelectorAll<HTMLButtonElement>('[data-region]'))
   const panels=Array.from(stage.querySelectorAll<HTMLElement>('[data-panel]'))
   const clamp=(n:number)=>Math.min(1,Math.max(0,n))
@@ -115,7 +115,7 @@ function globe(){
     const l=longitude*rad,f=latitude*rad
     return [sin(l)*cos(f),sin(f),cos(l)*cos(f)]
   }
-  const land=rows.flatMap((row,i)=>{
+  const points=()=>rows.flatMap((row,i)=>{
     const lat=90-i*1.5,n=Math.round(240*cos(lat*rad))
     return [...row].map(c=>vector((c.charCodeAt(0)-64)/n*360-180,lat))
   })
@@ -142,11 +142,12 @@ function globe(){
       return {...place,arc}
     })
   }
-  let markers=routes()
+  let markers:ReturnType<typeof routes>|undefined
   let inView=false,started=-Infinity
   const duration=2050
-  const mesh=Array.from({length:18},(_,i)=>Array.from({length:121},(_,j)=>
+  const grid=()=>Array.from({length:18},(_,i)=>Array.from({length:121},(_,j)=>
     i<12?vector(i*30,j*1.5-90):vector(j*3-180,30*i-435)))
+  let land:number[][]|undefined,mesh:number[][][]|undefined
   const last=regions.length-1
   let selected=-1
   function select(index:number){
@@ -158,6 +159,11 @@ function globe(){
 
   // Cubic interpolation keeps angular velocity continuous across region boundaries.
   function paint(value:number,entry=1,now=0){
+    // Defer canvas allocation and projection geometry until the map is near the viewport.
+    const ctx=context??=surface(canvas,840,840)
+    land??=points()
+    mesh??=grid()
+    markers??=routes()
     const active=Math.round(value)
     if(active!==selected){
       select(active)
@@ -347,11 +353,13 @@ function globe(){
     const start=section.getBoundingClientRect().top-offset
     window.scrollTo({top:window.scrollY+start+distance*i/last,behavior:reduced.matches?'instant':'smooth'})
   }))
-  followReach(()=>{
-    markers=routes()
+  const connect=()=>followReach(()=>{
+    markers=undefined
     position=-1
     layout()
   })
+  if(document.readyState==='complete')connect()
+  else window.addEventListener('load',connect,{once:true})
   select(0)
   layout()
   window.addEventListener('scroll',schedule,{passive:true})

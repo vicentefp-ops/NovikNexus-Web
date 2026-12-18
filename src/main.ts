@@ -116,7 +116,11 @@ function initialiseFilm(){
     if(economise()){wanted=false;void sync()}
   })
 }
-if('IntersectionObserver' in window) initialiseFilm()
+if('IntersectionObserver' in window){
+  // Let the responsive poster and typography finish before requesting the video.
+  if(document.readyState==='complete')initialiseFilm()
+  else window.addEventListener('load',initialiseFilm,{once:true})
+}
 startMotion()
 
 const mark=get('.wordmark')
