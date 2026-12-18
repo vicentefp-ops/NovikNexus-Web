@@ -1,16 +1,24 @@
 import Awards from './components/Awards'
 import International from './components/International'
-import { base, email, phone, pages, products, type Language } from './content'
+import { base, email, phone, pages, products, projectPath, type Language } from './content'
 import CookieConsent from './components/CookieConsent'
 
 function Arrow({direction='diagonal'}:{direction?:'down'|'up'|'diagonal'}) {
   return <svg aria-hidden="true" className={'arrow '+direction} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
 }
 
-function Logo({lang}:{lang:Language}) {
-  return <a className="logo" href="#home" aria-label={lang==='es'?'Novik Nexus · Inicio':'Novik Nexus · Home'}>
+export function Logo({lang,href="#home"}:{lang:Language,href?:string}) {
+  return <a className="logo" href={href} aria-label={lang==='es'?'Novik Nexus · Inicio':'Novik Nexus · Home'}>
     <span><img src="/NNLogo3.png" width="696" height="486" alt=""/><img src="/NNLogo3.png" width="696" height="486" alt=""/></span>Novik <b>Nexus</b>
   </a>
+}
+
+export function Garnet(){
+  return <svg aria-hidden="true" width="0" height="0" style={{position:'absolute'}}>
+      <defs><filter id="garnet" colorInterpolationFilters="sRGB">
+        <feColorMatrix type="matrix" values="0 0 0 0 .501961  0 0 0 0 0  0 0 0 0 .12549  0 -1.15 0 0 1.15"/>
+      </filter></defs>
+    </svg>
 }
 
 export default function App({lang}:{lang:Language}) {
@@ -20,11 +28,7 @@ export default function App({lang}:{lang:Language}) {
   const contact=t('Get in touch','Contacto')
   return <>
     <a className="skip" href="#main">{t('Skip to content','Saltar al contenido')}</a>
-    <svg aria-hidden="true" width="0" height="0" style={{position:'absolute'}}>
-      <defs><filter id="garnet" colorInterpolationFilters="sRGB">
-        <feColorMatrix type="matrix" values="0 0 0 0 .501961  0 0 0 0 0  0 0 0 0 .12549  0 -1.15 0 0 1.15"/>
-      </filter></defs>
-    </svg>
+    <Garnet/>
     <header>
       <div className="wrap bar">
         <Logo lang={lang}/>
@@ -93,7 +97,7 @@ export default function App({lang}:{lang:Language}) {
               {p.logo?<img className="product-logo" alt="" loading="lazy" decoding="async" src={p.id==='novik'?'/brands/novik-192.webp':p.logo}/>:<b className="research-name">Dermik</b>}
             </div>
             <div className="story arrive">
-              <div className="caption"><h3>{p.name}</h3><span>{p.status}</span></div>
+              <div className="caption"><h3><a href={projectPath(lang,p.id)} title={t('Project overview','Ficha del proyecto')+' · '+p.name}>{p.name}</a></h3><span>{p.status}</span></div>
               <h4>{p.title}</h4>
               <p>{p.text}</p>
               <p>{p.context}</p>

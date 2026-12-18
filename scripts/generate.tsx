@@ -1,8 +1,10 @@
 import {parse, serialize, type DefaultTreeAdapterTypes} from 'parse5'
 import {renderToStaticMarkup as render} from 'react-dom/server'
 import {mkdirSync,readFileSync,writeFileSync,copyFileSync} from 'node:fs'
-import {base, brand, origin, email, phone, pages, products, type Language} from '../src/content'
+import {base, brand, origin, email, phone, pages, products, projectPath, type Language} from '../src/content'
 import {regions} from '../src/reach'
+import {Project,projectAlternates} from '../src/Project'
+import {profiles} from '../src/profiles'
 import App from '../src/App'
 import {honours} from '../src/components/Awards'
 import {Study} from '../src/components/Study'
@@ -56,7 +58,8 @@ function Head({lang}:{lang:Language}) {
           mainEntity:questions.map(([name,...paragraphs])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text:paragraphs.join(' ')}}))},
         about:{'@id':company},isPartOf:{'@id':site},publisher:{'@id':company},image,
         mainEntity:{'@type':'ItemList',itemListElement:items.map((p,i)=>({
-          '@type':'ListItem',position:i+1,name:p.name,description:productDescription(p),url:here+'#'+p.id
+          '@type':'ListItem',position:i+1,name:p.name,description:productDescription(p),url:origin+projectPath(lang,p.id),
+          item:{'@id':origin+'/#brand-'+p.id}
         }))}}
     ]
   }
@@ -94,6 +97,11 @@ for (const lang of locales) {
   const html='<!doctype html>\n<html lang="'+lang+'"><head>\n'+render(<Head lang={lang}/>)+'\n'+measurement+
     '</head><body>\n'+render(<App lang={lang}/>)+'\n<script type="module" src="/src/main.ts"></script>\n</body></html>\n'
   writeFileSync('.'+base(lang)+'index.html',html)
+  for(const product of products(lang)){
+    const dir='.'+projectPath(lang,product.id)
+    mkdirSync(dir,{recursive:true})
+    writeFileSync(dir+'index.html','<!doctype html>\n'+render(<Project lang={lang} product={product}/>)+'\n')
+  }
   // Preserve the approved bilingual legal text, with working language links even offline.
   for(const file of legal) {
     const es=lang==='es'
@@ -118,6 +126,10 @@ for(const p of products('en')) writeFileSync('public/'+p.id+'.svg',render(<Study
 const siteMap=['',...legal].flatMap(file=>locales.map(lang=>
   '  <url><loc>'+url(lang,file)+'</loc>'+render(<>{alternatives(file)}</>).replaceAll('<link ','<xhtml:link ').replaceAll('hrefLang','hreflang')+'</url>'
 ))
+for(const lang of locales) for(const {id} of products(lang)){
+  const links=render(<>{projectAlternates(id)}</>).replaceAll('<link ','<xhtml:link ').replaceAll('hrefLang','hreflang')
+  siteMap.push('  <url><loc>'+origin+projectPath(lang,id)+'</loc>'+links+'</url>')
+}
 writeFileSync('public/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+siteMap.join('\n')+'\n</urlset>\n')
 function countryList(lang:Language){
   const names=new Intl.DisplayNames(lang,{type:'region'})
@@ -130,7 +142,11 @@ const overview=locales.map(lang=>[
   '['+(lang==='en'?'International reach':'Alcance internacional')+']('+url(lang)+'#international)\n'+countryList(lang),
   '['+pages[lang].visionTitle.join(' ')+'.]('+url(lang)+'#questions)\n'+pages[lang].questions.map(([q,...answer])=>'- '+q+' '+answer.join(' ')).join('\n'),
   honours.map(h=>'- Novik · ['+h.name+']('+h.url+') · '+h[lang][0]+' · '+h[lang][1]+' (2025)').join('\n'),
-  products(lang).map(p=>'- ['+p.name+']('+(p.url??url(lang)+'#'+p.id)+') — '+productDescription(p)).join('\n'),
+  products(lang).map(p=>{
+    const profile=profiles[lang][p.id]
+    const official=p.url?' ['+(lang==='es'?'Web del producto':'Product website')+']('+p.url+')':''
+    return '- ['+p.name+' · '+profile.topic+']('+origin+projectPath(lang,p.id)+') — '+productDescription(p)+official
+  }).join('\n'),
   '[Privacy / Privacidad]('+url(lang,legal[0])+') · [Terms / Términos]('+url(lang,legal[1])+')'
 ].join('\n\n'))
 writeFileSync('public/llms.txt','# Novik Nexus\n\n> Novik Nexus, S.L. · '+email+' · +'+phone+'\n\n'+overview.join('\n\n')+'\n')

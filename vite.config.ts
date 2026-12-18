@@ -1,3 +1,4 @@
+import {products, projectPath} from './src/content'
 import { defineConfig } from 'vite'
 import { readFileSync } from 'node:fs'
 
@@ -6,9 +7,11 @@ import { readFileSync } from 'node:fs'
 function offline(html:string) {
   return html.replace(/<script async src="https:\/\/www\.googletagmanager\.com\/gtag\/js[^"]+"><\/script>/, '')
 }
+const profiles=(['en','es'] as const).flatMap(lang=>
+  products(lang).map(p=>projectPath(lang,p.id).slice(1)+'index.html'))
 export default defineConfig({
   appType: 'mpa',
-  build: { rollupOptions: { input: ['index.html','es/index.html'] } },
+  build: { rollupOptions: { input: ['index.html','es/index.html',...profiles] } },
   plugins: [{
     name: 'local-only-no-analytics',
     apply: 'serve',

@@ -133,3 +133,7 @@ export function products(lang: Language) {
     }
   ]
 }
+
+export function projectPath(lang:Language,id:string) {
+  return (lang==='es'?'/es/proyectos/':'/projects/')+id+'/'
+}

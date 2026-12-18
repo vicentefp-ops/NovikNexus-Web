@@ -2,7 +2,7 @@ import type { Language } from '../content'
 
 export const honours=[
   {name:'Gaceta Dental',event:'28.ª edición',eventEn:'28th edition',
-   url:'https://gacetadental.com/2025/09/mas-de-300-profesionales-celebraron-excelencia-odontologica-28-premios-gaceta-dental/',
+   url:'https://gacetadental.com/2025/09/premio-a-premio-ganadores-de-los-28-premios-gd/',
    es:['Ganador','Premio al Mejor Avance Tecnológico'],en:['Winner','Best Technological Advancement Award']},
   {name:'Barcelona Dental Show',event:'Advanced Dentistry Awards',eventEn:'Advanced Dentistry Awards',
    url:'https://www.dentalshowbcn.com/awards/',

@@ -13,7 +13,7 @@ The Vite preview and development servers omit the Google loader. The production 
 ## Editing
 
 - Edit src/content.ts, src/App.tsx and src/components for copy, layout and line studies. The React components are rendered at build time. There is no client-side React hydration. Run npm run generate after editing templates in development.
-- scripts/generate.tsx creates both entry points, the public legal pages from the bilingual originals in legal/, the sitemap, llms.txt and the illustrations. src/main.ts provides optional playback, navigation and preference controls. src/measurement.html preserves the original Google tag. Do not duplicate it in the runtime.
+- scripts/generate.tsx creates the homepages and bilingual project profiles, the public legal pages from the bilingual originals in legal/, the sitemap, llms.txt and the illustrations. src/main.ts provides optional playback, navigation and preference controls. src/measurement.html preserves the original Google tag. Do not duplicate it in the runtime.
 - The HTML inputs and generated legal pages are build outputs. The original hero is public/pexels-cottonbro-8090293.jpg. The two H.264 loops and WebP posters are already included. To reproduce them locally, run scripts/render.py with Python 3.12, NumPy, OpenCV and imageio-ffmpeg. This is separate from the website build.
 - scripts/capture.mjs uses the local preview on port 4179 and Chrome to generate two social cards in public/ and visual review files in output/playwright/. Rebuild after changing social cards.
 - Product references are https://novik.ai/, https://periovox.ai/ and https://chromic.ai/. Chromic uses its own /assets/logo-stacked-vector.svg?v=contrast-2. Implantik uses the supplied original JPEG. Describe Implantik as a project in development until release is confirmed.
@@ -36,3 +36,13 @@ PerioVox is the sole source for the globe, total, list and international FAQ. Th
 While visible, the site checks the same-origin PerioVox proxy on load, on return and every minute. The source caches its public data for up to five minutes. It includes accounts awaiting email confirmation. Each valid response replaces the previous country list, including removals. The browser ignores duplicate codes and retains the latest valid data on failure. No other application is queried.
 
 Run npm run build followed by node scripts/check-reach.mjs with Chrome installed to test the footer and simulated updates offline. The script intercepts external requests. Run npm test for full coverage.
+
+## Project profiles
+
+The five corporate profiles live under /projects/{id}/ and /es/proyectos/{id}/.
+Update src/profiles.ts for the bilingual project questions and src/content.ts for
+the shared names, status, destinations and calls to action. src/Project.tsx
+renders static HTML without scripts or tracking. The homepages retain the
+existing analytics and consent flow. Only genuine publication dates belong in
+the byline. Run npm run build followed by node scripts/check-projects.mjs
+(and --webkit) to check links, translations, layout and structured answers.

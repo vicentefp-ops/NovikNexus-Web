@@ -1,0 +1,79 @@
+import {chromium,webkit} from 'playwright'
+import {readFileSync,existsSync} from 'node:fs'
+import {parse} from 'parse5'
+import assert from 'node:assert/strict'
+
+const root='https://noviknexus.com'
+const dist=path=>'dist'+decodeURI(path)+(path.endsWith('/')?'index.html':'')
+const map=readFileSync('dist/sitemap.xml','utf8')
+const llms=readFileSync('dist/llms.txt','utf8')
+const urls=[...map.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1])
+assert.equal(new Set(urls).size,16)
+for(const url of urls) assert(existsSync(dist(new URL(url).pathname)),url)
+const live=process.argv.includes('--live')
+const engine=process.argv.includes('--webkit')?webkit:chromium
+const browser=await engine.launch(engine===chromium?{channel:'chrome'}:{})
+const errors=[]
+try {
+  const page=await browser.newPage({javaScriptEnabled:false,serviceWorkers:'block'})
+  page.setDefaultTimeout(9000)
+  page.on('response',r=>{if(r.status()>=400)errors.push([r.status(),r.url()])})
+  await page.route('**/*',route=>{
+    const url=new URL(route.request().url())
+    if(url.origin!==root)return route.abort()
+    if(url.protocol==='blob:')return route.continue()
+    return live?route.continue():route.fulfill({path:dist(url.pathname)})
+  })
+  async function visit(path){
+    if(live) await page.waitForTimeout(1050)
+    const response=await page.goto(root+path)
+    assert.equal(response.status(),200)
+    assert.equal(page.url(),root+path)
+    assert(!/noindex/i.test(response.headers()['x-robots-tag']||''))
+    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),root+path)
+    const json=JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())
+    return json['@graph'].find(node=>node['@type']==='WebPage')
+  }
+  for(const lang of ['en','es']){
+    const home=lang==='en'?'/':'/es/'
+    const homeSchema=await visit(home)
+    const paths=await page.locator('.caption h3 a').evaluateAll(nodes=>nodes.map(a=>a.pathname))
+    assert.equal(new Set(paths).size,5)
+    assert.deepEqual(homeSchema.mainEntity.itemListElement.map(i=>i.url),paths.map(path=>root+path))
+    for(const path of paths){
+      const issues=[]
+      parse(readFileSync(dist(path),'utf8'),{onParseError:e=>issues.push(e.code)})
+      assert.deepEqual(issues,[])
+      const data=await visit(path)
+      assert(urls.includes(root+path)&&llms.includes('('+root+path+')'))
+      assert.equal(await page.locator('html').getAttribute('lang'),lang)
+      assert.equal(await page.locator('h1').count(),1)
+      assert.equal(await page.locator('link[rel=alternate]').count(),3)
+      for(const code of ['en','es','x-default']){
+        const target=root+(code==='es'?'/es/proyectos/':'/projects/')+path.split('/').at(-2)+'/'
+        assert.equal(await page.locator('link[hreflang="'+code+'"]').getAttribute('href'),target)
+        if(code!=='x-default')assert.equal(root+await page.locator('a[hreflang="'+code+'"]').getAttribute('href'),target)
+      }
+      assert.equal(data.inLanguage,lang)
+      assert.equal(data.url,root+path)
+      assert.equal(data.mainEntity.length,3)
+      for(const [index,q] of data.mainEntity.entries()){
+        const section=page.locator('main section').nth(index)
+        assert.equal(await section.locator('h2').textContent(),q.name)
+        assert.equal(await section.locator('p').textContent(),q.acceptedAnswer.text)
+      }
+      const links=await page.locator('a').evaluateAll(nodes=>nodes.map(a=>a.href))
+      for(const link of links.filter(u=>u.startsWith(root))) assert(existsSync(dist(new URL(link).pathname)),link)
+      for(const width of [320,390,768,1024,1440]){
+        await page.setViewportSize({width,height:844})
+        assert(await page.evaluate(async()=>{
+          await document.fonts.ready
+          return document.documentElement.scrollWidth<=innerWidth && [...document.images].every(img=>img.naturalWidth>0)
+        }),path+' '+width)
+        if(width===390||width===1440)await page.screenshot({path:'output/'+lang+'-'+path.split('/').at(-2)+'-'+width+'.png',fullPage:true})
+      }
+      console.log(path,'OK')
+    }
+  }
+  assert.deepEqual(errors,[])
+} finally { await browser.close() }
