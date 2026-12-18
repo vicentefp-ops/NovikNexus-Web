@@ -48,6 +48,14 @@ try {
       assert(urls.includes(root+path)&&llms.includes('('+root+path+')'))
       assert.equal(await page.locator('html').getAttribute('lang'),lang)
       assert.equal(await page.locator('h1').count(),1)
+      const id=path.split('/').at(-2)
+      const logo=page.locator('main img.product-logo')
+      const asset={novik:'/brands/novik-192.webp',periovox:'/Logo%20Texto.png',chromic:'/brands/chromic.svg',implantik:'/implantik.jpeg'}[id]
+      assert.equal(await logo.count(),id==='dermik'?0:1)
+      if(asset){
+        assert.equal(new URL(await logo.getAttribute('src'),root).pathname,asset)
+        assert((await logo.getAttribute('alt')).includes(await page.locator('h1').textContent()))
+      }
       assert.equal(await page.locator('link[rel=alternate]').count(),3)
       for(const code of ['en','es','x-default']){
         const target=root+(code==='es'?'/es/proyectos/':'/projects/')+path.split('/').at(-2)+'/'
@@ -70,6 +78,7 @@ try {
           await document.fonts.ready
           return document.documentElement.scrollWidth<=innerWidth && [...document.images].every(img=>img.naturalWidth>0)
         }),path+' '+width)
+        if(asset) assert(await logo.isVisible(),path+' '+width)
         if(width===390||width===1440)await page.screenshot({path:'output/'+lang+'-'+path.split('/').at(-2)+'-'+width+'.png',fullPage:true})
       }
       console.log(path,'OK')

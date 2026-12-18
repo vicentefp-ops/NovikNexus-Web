@@ -58,7 +58,7 @@ export function Project({lang,product:p}:Props){
       </nav>
     </div></header>
     <main className="profile wrap">
-      <div className="profile-intro">
+      <div className="profile-intro" id={p.logo?p.id:undefined}>
         <div>
           <a className="label" href={home+'#'+p.id}>← {category} · {p.status}</a>
           <h1>{p.name}</h1>
@@ -66,7 +66,11 @@ export function Project({lang,product:p}:Props){
           <p>{summary}</p>
           <a className="more" href={p.url??('mailto:'+email+'?subject='+p.name)}>{p.link} ↗</a>
         </div>
-        <img src={'/'+p.id+'.svg'} width="640" height="380" alt=""/>
+        {p.logo?<div className="print">
+          <img className="study" src={'/'+p.id+'.svg'} width="640" height="380" alt=""/>
+          <img className="product-logo" src={p.id==='novik'?'/brands/novik-192.webp':p.logo}
+            alt={es?'Logotipo de '+p.name:p.name+' logo'}/>
+        </div>:<img src={'/'+p.id+'.svg'} width="640" height="380" alt=""/>}
       </div>
       {questions.map(([q,a])=><section key={q}><h2>{q}</h2><p>{a}</p></section>)}
       {p.id==='novik'&&<section><h2>{es?'Reconocimientos de Novik en 2025':'Novik recognition in 2025'}</h2>
