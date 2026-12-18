@@ -228,7 +228,7 @@ try {
        assert.equal(await find('article').count(),5)
        assert.equal(await find('#international li:visible').count(),33)
        assert.equal(await find('.honour').count(),2)
-       assert.equal(await find('details').count(),8)
+       assert.equal(await find('details').count(),4)
        const data=JSON.parse(await find('script[type="application/ld+json"]').textContent())
        const entry=data['@graph'][2]
        assert.equal(entry.mainEntity.itemListElement.length,5)

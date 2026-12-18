@@ -247,6 +247,73 @@ beam=.38*bell(d/2.5)+.57*bell(d/6.5)+.25*bell(d/16)+.09*bell(d/31)
 core=bell(d/3.6)
 def index(a):return np.minimum(np.abs(a)*32,4095).astype('int32')
 
+# Motion is confined to the head and the top of the neck. Use a shallow
+# head surface, pivoted at the neck. All angles are under one degree.
+def smoothstep(t):
+    t=ramp(t)
+    return t*t*(3-2*t)
+
+def motion_keys(frame,keys):
+    for (a,start),(b,end) in zip(keys,keys[1:]):
+        if a<=frame<=b:
+            t=(frame-a)/(b-a)
+            return start+(end-start)*t*t*(3-2*t)
+    return 0.
+
+def glance(out,i):
+    # Small changes of fixation. Leave the tear line, corners and lids at rest.
+    shift=motion_keys(i,[(0,0),(35,0),(38,1.35),(67,1.35),(70,-1.7),(122,-1.7),
+                         (126,-.2),(183,-.2),(186,2.1),(255,2.1),(258,.85),
+                         (284,.85),(287,-1.1),(314,-1.1),(317,0),(360,0)])
+    lift=motion_keys(i,[(0,0),(35,0),(38,-.55),(66,-.55),(69,1.25),(118,1.25),
+                        (122,.23),(182,.23),(186,-.88),(255,-.88),(258,.4),
+                        (313,.4),(317,0),(360,0)])
+    if not shift and not lift:return
+    yy,xx=np.mgrid[463:518,690:832].astype('float32')
+    top,bottom=eyelids(xx)
+    iris=gate(xx,692,815,24)*smoothstep((yy-top-1)/5)*smoothstep((bottom-yy+1)/6)
+    roi=out[463:518,690:832]
+    roi[:]=cv.remap(base,xx-shift*iris,yy-lift*iris,cv.INTER_CUBIC)
+
+# Orthographic head model in camera space. The temples, cheek, tip of the nose
+# and ear have different depth. Sparse sampling suffices for the smooth field.
+head_y,head_x=np.mgrid[0:1231:5,385:1356:5].astype('float32')
+cranium=1-((head_x-807)/539)**2-((head_y-555)/738)**2
+depth=(402*np.sqrt(np.maximum(.05,cranium))
+       +164*bell((head_x-582)/126)*bell((head_y-607)/116)
+       +82*bell((head_x-673)/187)*bell((head_y-808)/207)
+       -101*bell((head_x-1135)/114)*bell((head_y-664)/205))
+blend=smoothstep((1230-head_y)/238)*gate(head_x,385,1355,72)
+map_y,map_x=np.mgrid[:1230,385:1355].astype('float32')
+
+def head_pose(i):
+    t=math.tau*i/N
+    # Short adjustments rather than a constant side-to-side swing. The
+    # breathing component is shared with the clavicles and lags the inhale.
+    breath=math.sin(3*t+.18*math.sin(t)-.23*math.sin(3*t-.42)-.55)-math.sin(.23*math.sin(.42)-.55)
+    yaw=motion_keys(i,[(0,0),(34,.12),(77,-.63),(143,-.42),(182,-.22),
+                       (210,.62),(252,.52),(301,.19),(328,-.13),(360,0)])
+    pitch=motion_keys(i,[(0,0),(49,.15),(74,-.45),(115,-.34),(155,.14),
+                         (197,.42),(229,.12),(302,-.21),(326,.05),(360,0)])
+    tilt=motion_keys(i,[(0,0),(78,.28),(152,.17),(213,-.30),(285,-.13),(360,0)])
+    return tuple(math.radians(a) for a in (yaw+.046*math.sin(2*t),pitch+.15*breath,tilt+.046*math.sin(4*t)))
+
+def articulate(frame,i):
+    if i%N==0:return frame
+    yaw,pitch,roll=head_pose(i)
+    # Back-project each vertex through the inverse rotation about the
+    # cervical pivot, then interpolate the displacement to each output pixel.
+    rotation,_=cv.Rodrigues(np.array([pitch,yaw,roll],dtype='float32'))
+    delta=rotation.T-np.eye(3,dtype='float32')
+    dx=head_x-915
+    dy=head_y-769
+    def field(row):
+        displacement=(dx*row[0]+dy*row[1]+depth*row[2])*blend
+        return cv.resize(displacement,(970,1230),interpolation=cv.INTER_CUBIC)
+    frame[:1230,385:1355]=cv.remap(frame,map_x+field(delta[0]),map_y+field(delta[1]),
+                                  cv.INTER_CUBIC,borderMode=cv.BORDER_REFLECT_101)
+    return frame
+
 def frame(i):
     t=math.tau*i/N
     dx=106*math.sin(t)+19*(1-math.cos(t))
@@ -259,6 +326,7 @@ def frame(i):
     dh=dh_profile-dy*dh_scale
     ix,iy=index(dv),index(dh)
     out=base.copy()
+    glance(out,i)
     blink(out,blink_at(i))
     breathe(out,t)
     crop=out[ys,xs]
@@ -272,7 +340,7 @@ def frame(i):
     crop[:,:,2]+=light*(162-.53*crop[:,:,2])
     crop[:,:,1]+=light*(.6+.024*crop[:,:,1])+93*focus
     crop[:,:,0]+=light*(.6+.019*crop[:,:,0])+56*focus
-    return np.clip(out,0,255).astype('uint8')
+    return articulate(np.clip(out,0,255).astype('uint8'),i)
 if __name__=='__main__':
     if '--frames' in sys.argv:
         from pathlib import Path
