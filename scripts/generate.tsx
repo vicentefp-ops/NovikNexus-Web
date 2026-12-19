@@ -33,6 +33,17 @@ const alternatives=(slug='')=>[...locales,'x-default' as const].map(l=>
   <link rel="alternate" key={l} hrefLang={l} href={url(l==='es'?'es':'en',slug)}/>
 )
 const measurement=readFileSync('src/measurement.html','utf8')
+// Run before the browser restores the previous scroll position or follows
+// an old fragment. Fresh deep links and Back/Forward keep native behaviour.
+const reloadAtTop=`if (performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+  const prior = history.scrollRestoration
+  history.scrollRestoration = 'manual'
+  if (location.hash) history.replaceState(history.state, '', location.pathname + location.search)
+  window.addEventListener('pageshow', () => {
+    window.scrollTo({top: 0, left: 0, behavior: 'instant'})
+    requestAnimationFrame(() => { history.scrollRestoration = prior })
+  }, {once: true})
+}`
 function Head({lang}:{lang:Language}) {
   const {title,summary,intro,headline,questions}=pages[lang]
   const locale=lang==='en'?'en_GB':'es_ES'
@@ -65,6 +76,7 @@ function Head({lang}:{lang:Language}) {
   }
   return <>
     <meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <script dangerouslySetInnerHTML={{__html:reloadAtTop}}/>
     <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2"/>
     <link rel="preload" as="font" type="font/woff2" crossOrigin="anonymous" href="/node_modules/@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-italic.woff2"/>
     <link rel="preload" as="image" media="(max-width:760px)" href="/focus-small.webp" fetchPriority="high"/>
