@@ -5,12 +5,25 @@ export const email = 'info@noviknexus.com'
 export const phone = '34690957910'
 export const base = (lang: Language) => lang === 'es' ? '/es/' : '/'
 export const brand = 'Novik Nexus'
+export const legalName = 'Novik Nexus, S.L.'
+export const founder = {
+  name: 'Vicente Ferrer Pérez',
+  honorific: 'Dr. Vicente Ferrer Pérez',
+  alternateName: 'Dr. Vicente Ferrer',
+  linkedin: 'https://www.linkedin.com/in/vicenteferrerdds'
+}
 export const pages = {
   en: {
     headline: ['Reinventing','digital dentistry','with AI'],
-    title: 'AI Dental Software for Digital Dentistry | Novik Nexus',
-    summary: 'Explore dental software from Novik Nexus for medication review, voice periodontal charting and teeth whitening follow-up with Novik, PerioVox and Chromic.',
-    intro: 'Novik Nexus is a dental software company based in Alcantarilla, Murcia, Spain. It develops Novik, PerioVox and Chromic and is researching implant identification and 3D facial scanning.',
+    title: 'Novik Nexus | AI Dental Software Built in Spain',
+    summary: 'Novik Nexus SL builds AI dental software in Spain: Novik (medication review), PerioVox (free voice periodontal charting) and Chromic (coming soon).',
+    intro: 'Novik Nexus, S.L. is a dental software company based in Alcantarilla, Murcia, Spain. Founded by Dr. Vicente Ferrer Pérez, it develops Novik, PerioVox and Chromic and is researching implant identification and 3D facial scanning. It is not affiliated with Novik Inc., the Canadian cladding manufacturer at novik.com.',
+    identityTitle: ['A Spanish dental software company.', 'Not Novik Inc.'],
+    identity: [
+      'Novik Nexus, S.L. develops artificial-intelligence software for dentistry from Alcantarilla, in Murcia, Spain. The company builds Novik, PerioVox and Chromic, and researches Implantik and Dermik.',
+      'Dr. Vicente Ferrer Pérez is the founder of Novik Nexus. He is a dentist. His professional profile is on LinkedIn.',
+      'Novik Nexus is not Novik Inc., the Canadian manufacturer of polymer cladding sold at novik.com. The two organisations have no corporate relationship. Searches for “Novik” can mix the dental software company with that building-materials firm; this website is the corporate site of Novik Nexus, S.L.'
+    ],
     visionTitle: ['The vision behind the', 'technology'],
     questions: [
       [
@@ -26,7 +39,7 @@ export const pages = {
       ],
       [
         'How much of the future can you experience today?',
-        'Some of the ideas we once imagined are already within reach. Novik is in open beta, PerioVox is free to use and Chromic offers an interactive demo.',
+        'Some of the ideas we once imagined are already within reach. Novik is in open beta, PerioVox is free to use and Chromic is coming soon.',
         'Our next steps are implant identification with Implantik and 3D facial analysis with Dermik. Implantik is in development and Dermik is a research project. Neither is available for clinical use.'
       ],
       [
@@ -38,9 +51,15 @@ export const pages = {
   },
   es: {
     headline: ['Reinventamos','la odontología','digital con IA'],
-    title: 'Software dental e IA para odontología | Novik Nexus',
-    summary: 'Conoce el software dental de Novik Nexus para revisar medicación, dictar el periodontograma y seguir el blanqueamiento con Novik, PerioVox y Chromic.',
-    intro: 'Novik Nexus es una empresa de software dental con sede en Alcantarilla, Murcia, España. Desarrolla Novik, PerioVox y Chromic e investiga la identificación de implantes y el escaneo facial 3D.',
+    title: 'Novik Nexus | Software dental con IA desde España',
+    summary: 'Novik Nexus SL desarrolla software dental con IA en Murcia: Novik (medicación), PerioVox (periodontograma por voz gratuito) y Chromic (próximamente).',
+    intro: 'Novik Nexus, S.L. es una empresa de software dental con sede en Alcantarilla, Murcia, España. Fundada por el Dr. Vicente Ferrer Pérez, desarrolla Novik, PerioVox y Chromic e investiga la identificación de implantes y el escaneo facial 3D. No tiene relación con Novik Inc., el fabricante canadiense de revestimientos de novik.com.',
+    identityTitle: ['Empresa española de software dental.', 'No es Novik Inc.'],
+    identity: [
+      'Novik Nexus, S.L. desarrolla software de inteligencia artificial para odontología desde Alcantarilla, en Murcia, España. La compañía impulsa Novik, PerioVox y Chromic, e investiga Implantik y Dermik.',
+      'El Dr. Vicente Ferrer Pérez es el fundador de Novik Nexus. Es odontólogo. Su perfil profesional está en LinkedIn.',
+      'Novik Nexus no es Novik Inc., el fabricante canadiense de revestimientos poliméricos de novik.com. Las dos organizaciones no tienen relación societaria. Las búsquedas de «Novik» pueden mezclar la empresa de software dental con esa firma de materiales de construcción; esta web es el sitio corporativo de Novik Nexus, S.L.'
+    ],
     visionTitle: ['La visión detrás de la', 'tecnología'],
     questions: [
       [
@@ -56,7 +75,7 @@ export const pages = {
       ],
       [
         '¿Qué parte del futuro puedes experimentar hoy?',
-        'Algunas de las ideas que imaginamos ya están al alcance de los profesionales. Novik se encuentra en beta abierta, PerioVox está disponible de forma gratuita y Chromic permite explorar su tecnología mediante una demostración interactiva.',
+        'Algunas de las ideas que imaginamos ya están al alcance de los profesionales. Novik se encuentra en beta abierta, PerioVox está disponible de forma gratuita y Chromic figura como próximamente.',
         'Nuestros próximos pasos son la identificación de implantes con Implantik y el análisis facial tridimensional con Dermik. Implantik está en desarrollo y Dermik en fase de investigación. Ninguno de los dos está disponible todavía para uso clínico.'
       ],
       [
@@ -84,31 +103,31 @@ export function products(lang: Language) {
       link: es ? 'Conocer Novik' : 'Visit Novik'
     },
     {
-      id: 'periovox', name: 'PerioVox', logo: '/Logo%20Texto.png', url: es ? 'https://periovox.ai/es/' : 'https://periovox.ai/',
-      status: es ? 'Acceso gratuito' : 'Free access',
+      id: 'periovox', name: 'PerioVox', logo: '/periovox-logo.png', url: es ? 'https://periovox.ai/es/' : 'https://periovox.ai/',
+      status: es ? 'Gratuito' : 'Free',
       title: es ? 'El futuro de la periodoncia se escribe con la voz.' : 'The future of periodontics starts with your voice.',
       text: es
         ? 'Imaginamos una consulta en la que el profesional pueda dedicar toda su atención al paciente mientras su voz se encarga de registrar la exploración. Con PerioVox, esa idea ya es una realidad.'
         : 'We imagined a practice where clinicians could give patients their full attention and chart an examination simply by speaking. With PerioVox, that vision is now a reality.',
       context: es
-        ? 'Cada medida dictada se incorpora al periodontograma en tiempo real. Una forma más natural de trabajar, con las manos libres para explorar y la posibilidad de revisar, corregir y comparar los resultados entre visitas.'
-        : 'Each measurement appears on the periodontal chart in real time as you dictate. Your hands stay free for the examination, and you can review, correct and compare findings across visits.',
+        ? 'Cada medida dictada se incorpora al periodontograma en tiempo real. Una forma más natural de trabajar, con las manos libres para explorar y la posibilidad de revisar, corregir y comparar los resultados entre visitas. La integración con Orca está en preparación y estará disponible próximamente.'
+        : 'Each measurement appears on the periodontal chart in real time as you dictate. Your hands stay free for the examination, and you can review, correct and compare findings across visits. The Orca integration is in preparation and coming soon.',
       link: es ? 'Conocer PerioVox' : 'Visit PerioVox'
     },
     {
       id: 'chromic', name: 'Chromic', logo: '/brands/chromic.svg', url: es ? 'https://chromic.ai/es/' : 'https://chromic.ai/',
-      status: es ? 'Demostración' : 'Demo',
+      status: es ? 'Próximamente' : 'Coming soon',
       title: es ? 'Más allá del antes y el después.' : 'Beyond the before-and-after photos.',
       text: es
         ? 'Queremos transformar la manera en que entendemos el blanqueamiento dental. Hacer visible su evolución, comprender el ritmo de cada tratamiento y acercar al paciente y al profesional a través de la tecnología.'
         : 'We want to change the way we understand teeth whitening. Our aim is to make progress visible, understand the pace of each treatment and use technology to bring patients and clinicians closer together.',
       context: es
-        ? 'Chromic combina fotografía guiada, análisis de imagen y seguimiento de la sensibilidad para estimar la evolución de la blancura dental y explorar nuevas formas de personalizar el tratamiento.'
-        : 'Chromic combines guided photography, image analysis and sensitivity tracking to estimate changes in tooth whiteness and explore new ways to personalise treatment.',
+        ? 'Chromic combina fotografía guiada, análisis de imagen y seguimiento de la sensibilidad para estimar la evolución de la blancura dental y explorar nuevas formas de personalizar el tratamiento. El proyecto está próximamente.'
+        : 'Chromic combines guided photography, image analysis and sensitivity tracking to estimate changes in tooth whiteness and explore new ways to personalise treatment. The project is coming soon.',
       link: es ? 'Explorar Chromic' : 'Explore Chromic'
     },
     {
-      id: 'implantik', name: 'Implantik', logo: '/implantik.jpeg', url: null,
+      id: 'implantik', name: 'Implantik', logo: '/implantik.webp', url: null,
       status: es ? 'En desarrollo' : 'In development',
       title: es ? 'Cada implante tiene una identidad. Queremos descubrirla.' : 'Every implant has an identity. We want to uncover it.',
       text: es

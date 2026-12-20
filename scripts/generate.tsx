@@ -1,7 +1,7 @@
 import {parse, serialize, type DefaultTreeAdapterTypes} from 'parse5'
 import {renderToStaticMarkup as render} from 'react-dom/server'
 import {mkdirSync,readFileSync,writeFileSync,copyFileSync} from 'node:fs'
-import {base, brand, origin, email, phone, pages, products, projectPath, type Language} from '../src/content'
+import {base, brand, origin, email, phone, pages, products, projectPath, founder, legalName, type Language} from '../src/content'
 import {regions} from '../src/reach'
 import {Project,projectAlternates} from '../src/Project'
 import {profiles} from '../src/profiles'
@@ -45,7 +45,7 @@ const reloadAtTop=`if (performance.getEntriesByType('navigation')[0]?.type === '
   }, {once: true})
 }`
 function Head({lang}:{lang:Language}) {
-  const {title,summary,intro,headline,questions}=pages[lang]
+  const {title,summary,intro,headline,questions,identity}=pages[lang]
   const locale=lang==='en'?'en_GB':'es_ES'
   const here=url(lang)
   const company=origin+'/#organization'
@@ -56,8 +56,17 @@ function Head({lang}:{lang:Language}) {
     '@context':'https://schema.org',
     '@graph':[
       {
-        '@type':'Organization','@id':company, name:brand,legalName:'Novik Nexus, S.L.',url:origin+'/',
+        '@type':'Organization','@id':company, name:brand,legalName,url:origin+'/',
         logo:origin+'/NNLogo3.png',description:intro,email,telephone:'+'+phone,
+        disambiguatingDescription:lang==='es'
+          ? 'Novik Nexus, S.L. es una compañía tecnológica de software dental con sede en Murcia, España, sin relación con Novik Inc., el fabricante canadiense de revestimientos de novik.com.'
+          : 'Novik Nexus, S.L. is a dental software company based in Murcia, Spain, with no corporate relationship to Novik Inc., the Canadian cladding manufacturer at novik.com.',
+        founder:{'@type':'Person',name:founder.name,alternateName:founder.alternateName,
+          jobTitle:lang==='es'?'Fundador y odontólogo':'Founder and dentist',sameAs:[founder.linkedin]},
+        knowsAbout:lang==='es'
+          ? ['Inteligencia artificial en odontología','Software dental','Revisión de medicación en odontología','Periodontograma por voz','Seguimiento de blanqueamiento dental']
+          : ['Artificial intelligence in dentistry','Dental software','Medication review in dentistry','Voice periodontal charting','Teeth whitening follow-up'],
+        sameAs:['https://novik.ai/','https://periovox.ai/','https://chromic.ai/'],
         address:{'@type':'PostalAddress',addressLocality:'Alcantarilla',addressRegion:'Murcia',addressCountry:'ES'},
         contactPoint:{'@type':'ContactPoint',contactType:'customer service',email,telephone:'+'+phone,availableLanguage:['en','es']},
         brand:items.map(p=>({'@type':'Brand','@id':origin+'/#brand-'+p.id,name:p.name,...(p.logo?{logo:origin+p.logo}:{}),...(p.url?{url:p.url}:{})}))
@@ -65,13 +74,15 @@ function Head({lang}:{lang:Language}) {
       {'@type':'WebSite','@id':site,name:brand,url:origin+'/',publisher:{'@id':company},inLanguage:locales},
       {'@type':'WebPage','@id':here+'#page',url:here,name:title,headline:headline.join(' ')+'.',description:summary,inLanguage:lang,
         citation:honours.map(h=>h.url),
-        hasPart:{'@type':'WebPageElement','@id':here+'#questions',name:pages[lang].visionTitle.join(' ')+'.',
-          mainEntity:questions.map(([name,...paragraphs])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text:paragraphs.join(' ')}}))},
+        hasPart:[{'@id':here+'#company'},{'@id':here+'#questions'}],
         about:{'@id':company},isPartOf:{'@id':site},publisher:{'@id':company},image,
         mainEntity:{'@type':'ItemList',itemListElement:items.map((p,i)=>({
           '@type':'ListItem',position:i+1,name:p.name,description:productDescription(p),url:origin+projectPath(lang,p.id),
           item:{'@id':origin+'/#brand-'+p.id}
-        }))}}
+        }))}},
+      {'@type':'WebPageElement','@id':here+'#company',name:pages[lang].identityTitle.join(' '),description:identity.join(' ')},
+      {'@type':'FAQPage','@id':here+'#questions',url:here+'#questions',name:pages[lang].visionTitle.join(' ')+'.',inLanguage:lang,
+        mainEntity:questions.map(([name,...paragraphs])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text:paragraphs.join(' ')}}))}
     ]
   }
   return <>
@@ -135,9 +146,9 @@ for (const lang of locales) {
 }
 for(const p of products('en')) writeFileSync('public/'+p.id+'.svg',render(<Study id={p.id}/>))
 
-const siteMap=['',...legal].flatMap(file=>locales.map(lang=>
-  '  <url><loc>'+url(lang,file)+'</loc>'+render(<>{alternatives(file)}</>).replaceAll('<link ','<xhtml:link ').replaceAll('hrefLang','hreflang')+'</url>'
-))
+const siteMap=locales.map(lang=>
+  '  <url><loc>'+url(lang)+'</loc>'+render(<>{alternatives()}</>).replaceAll('<link ','<xhtml:link ').replaceAll('hrefLang','hreflang')+'</url>'
+)
 for(const lang of locales) for(const {id} of products(lang)){
   const links=render(<>{projectAlternates(id)}</>).replaceAll('<link ','<xhtml:link ').replaceAll('hrefLang','hreflang')
   siteMap.push('  <url><loc>'+origin+projectPath(lang,id)+'</loc>'+links+'</url>')
@@ -161,4 +172,12 @@ const overview=locales.map(lang=>[
   }).join('\n'),
   '[Privacy / Privacidad]('+url(lang,legal[0])+') · [Terms / Términos]('+url(lang,legal[1])+')'
 ].join('\n\n'))
-writeFileSync('public/llms.txt','# Novik Nexus\n\n> Novik Nexus, S.L. · '+email+' · +'+phone+'\n\n'+overview.join('\n\n')+'\n')
+const entity=[
+  'Novik Nexus, S.L. is a dental software company based in Alcantarilla, Murcia, Spain. Founder: Dr. Vicente Ferrer Pérez, dentist. LinkedIn: '+founder.linkedin+'.',
+  'Novik Nexus is not affiliated with Novik Inc., the Canadian cladding manufacturer at novik.com.',
+  'Novik is in open beta. PerioVox is free. The PerioVox integration with Orca is in preparation and coming soon. Chromic is coming soon. Implantik is in development. Dermik is a research project.',
+  'Novik Nexus, S.L. es una empresa de software dental con sede en Alcantarilla, Murcia, España. Fundador: Dr. Vicente Ferrer Pérez, odontólogo. LinkedIn: '+founder.linkedin+'.',
+  'Novik Nexus no tiene relación con Novik Inc., el fabricante canadiense de revestimientos de novik.com.',
+  'Novik está en beta abierta. PerioVox es gratuito. La integración de PerioVox con Orca está en preparación y estará disponible próximamente. Chromic está próximamente. Implantik está en desarrollo. Dermik es un proyecto de investigación.'
+].join('\n\n')
+writeFileSync('public/llms.txt','# Novik Nexus\n\n> '+legalName+' · '+email+' · +'+phone+'\n\n'+entity+'\n\n'+overview.join('\n\n')+'\n')
