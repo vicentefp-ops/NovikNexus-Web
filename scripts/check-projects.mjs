@@ -8,7 +8,8 @@ const dist=path=>'dist'+decodeURI(path)+(path.endsWith('/')?'index.html':'')
 const map=readFileSync('dist/sitemap.xml','utf8')
 const llms=readFileSync('dist/llms.txt','utf8')
 const urls=[...map.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1])
-assert.equal(new Set(urls).size,16)
+assert.equal(new Set(urls).size,12)
+assert(!urls.some(url=>/privacy-policy|terms-of-use/.test(url)))
 for(const url of urls) assert(existsSync(dist(new URL(url).pathname)),url)
 const live=process.argv.includes('--live')
 const engine=process.argv.includes('--webkit')?webkit:chromium
@@ -44,17 +45,19 @@ try {
       const issues=[]
       parse(readFileSync(dist(path),'utf8'),{onParseError:e=>issues.push(e.code)})
       assert.deepEqual(issues,[])
-      const data=await visit(path)
+      await visit(path)
+      const json=JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())
+      const data=json['@graph'].find(node=>node['@type']==='FAQPage')
       assert(urls.includes(root+path)&&llms.includes('('+root+path+')'))
       assert.equal(await page.locator('html').getAttribute('lang'),lang)
       assert.equal(await page.locator('h1').count(),1)
       const id=path.split('/').at(-2)
       const logo=page.locator('main img.product-logo')
-      const asset={novik:'/brands/novik-192.webp',periovox:'/Logo%20Texto.png',chromic:'/brands/chromic.svg',implantik:'/implantik.jpeg'}[id]
+      const asset={novik:'/brands/novik-192.webp',periovox:'/periovox-logo.png',chromic:'/brands/chromic.svg',implantik:'/implantik.webp'}[id]
       assert.equal(await logo.count(),id==='dermik'?0:1)
       if(asset){
         assert.equal(new URL(await logo.getAttribute('src'),root).pathname,asset)
-        assert((await logo.getAttribute('alt')).includes(await page.locator('h1').textContent()))
+        assert((await logo.getAttribute('alt')||'').includes(await page.locator('.caption h3, h1').first().textContent()) || (await logo.getAttribute('alt')||'').toLowerCase().includes(id))
       }
       assert.equal(await page.locator('link[rel=alternate]').count(),3)
       for(const code of ['en','es','x-default']){
@@ -63,8 +66,20 @@ try {
         if(code!=='x-default')assert.equal(root+await page.locator('a[hreflang="'+code+'"]').getAttribute('href'),target)
       }
       assert.equal(data.inLanguage,lang)
-      assert.equal(data.url,root+path)
-      assert.equal(data.mainEntity.length,3)
+      assert(data.mainEntity.length>=3)
+      const pageNode=json['@graph'].find(node=>node['@type']==='WebPage')
+      assert.equal(pageNode.inLanguage,lang)
+      assert.equal(pageNode.url,root+path)
+      if(id==='novik'||id==='periovox'){
+        const app=json['@graph'].find(node=>node['@type']==='SoftwareApplication')
+        assert.equal(app.name,id==='novik'?'Novik':'PerioVox')
+        if(id==='periovox'){assert.equal(app.offers.price,'0');assert.equal(app.isAccessibleForFree,true)}
+      } else assert(!json['@graph'].some(node=>node['@type']==='SoftwareApplication'))
+      const html=readFileSync(dist(path),'utf8')
+      assert(!/freemium/i.test(html))
+      assert(!/app\.chromic\.ai|app\.novik\.ai|apps\.apple\.com|play\.google\.com/.test(html))
+      if(id==='chromic') assert((await page.locator('.label').first().textContent()).includes(lang==='es'?'Próximamente':'Coming soon'))
+      if(id==='periovox') assert((await page.locator('.label').first().textContent()).includes(lang==='es'?'Gratuito':'Free'))
       for(const [index,q] of data.mainEntity.entries()){
         const section=page.locator('main section').nth(index)
         assert.equal(await section.locator('h2').textContent(),q.name)

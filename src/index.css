@@ -107,6 +107,13 @@ article p{max-width:53ch;margin-bottom:24px}
 .more{margin-top:auto;border-bottom:1px solid #958e90;font-weight:550;gap:20px;padding:5px 0;letter-spacing:-.025em}
 .more:hover{color:var(--wine);border-color:currentColor}
 footer{background:var(--black);color:white}
+.company{display:grid;grid-template-columns:40% 1fr;gap:4%;padding-block:var(--space)}
+.company h2{font-size:clamp(42px,5.1vw,96px);max-width:9em;margin-top:24px}
+.company .label:before{background:var(--wine)}
+.company-copy{font-size:clamp(17px,1.26vw,22px);line-height:1.58;color:#58565b;letter-spacing:-.012em}
+.company-copy p+p{margin-top:1em}
+.company-copy a{border-bottom:1px solid #958e90;font-weight:550}
+.company-copy a:hover{color:var(--wine);border-color:currentColor}
 .questions{display:grid;grid-template-columns:40% 1fr;gap:4%}
 .questions h2{font-size:clamp(42px,5.1vw,96px);max-width:8em;margin-top:24px}
 .questions .label:before{background:var(--wine)}
@@ -178,7 +185,7 @@ dialog #cancel{position:absolute;right:8px;top:8px;font-size:28px;width:42px;hei
   .index{height:88px}
   .index a{gap:10px}
   .index .arrow{display:none}
-  .questions{grid-template-columns:1fr;gap:34px}
+  .questions,.company{grid-template-columns:1fr;gap:34px}
   .column{max-width:620px}
   .questions h2{font-size:56px}
   .caption span{font-size:13px}

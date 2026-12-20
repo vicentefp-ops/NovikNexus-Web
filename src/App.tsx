@@ -1,6 +1,6 @@
 import Awards from './components/Awards'
 import International from './components/International'
-import { base, email, phone, pages, products, projectPath, type Language } from './content'
+import { base, email, phone, pages, products, projectPath, founder, type Language } from './content'
 import CookieConsent from './components/CookieConsent'
 
 function Arrow({direction='diagonal'}:{direction?:'down'|'up'|'diagonal'}) {
@@ -9,7 +9,7 @@ function Arrow({direction='diagonal'}:{direction?:'down'|'up'|'diagonal'}) {
 
 export function Logo({lang,href="#home"}:{lang:Language,href?:string}) {
   return <a className="logo" href={href} aria-label={lang==='es'?'Novik Nexus · Inicio':'Novik Nexus · Home'}>
-    <span><img src="/NNLogo3.png" width="696" height="486" alt=""/><img src="/NNLogo3.png" width="696" height="486" alt=""/></span>Novik <b>Nexus</b>
+    <span><img src="/NNLogo3.png" width="696" height="486" alt={lang==='es'?'Logotipo de Novik Nexus':'Novik Nexus logo'}/><img src="/NNLogo3.png" width="696" height="486" alt=""/></span>Novik <b>Nexus</b>
   </a>
 }
 
@@ -55,7 +55,7 @@ export default function App({lang}:{lang:Language}) {
       <section id="home">
         <div className="film">
           <picture><source media="(max-width: 760px)" srcSet="/focus-small.webp"/>
-            <img src="/focus.webp" width="1620" height="1440" alt="" fetchPriority="high"/>
+            <img src="/focus.webp" width="1620" height="1440" alt={t('Profile of a person with a red laser cross projected on the face','Perfil de una persona con una cruz de láser rojo proyectada sobre el rostro')} fetchPriority="high"/>
           </picture>
           <video data-hd="/focus.mp4" data-mobile="/focus-small.mp4" loop muted playsInline preload="none" aria-hidden="true" disablePictureInPicture/>
         </div>
@@ -89,12 +89,12 @@ export default function App({lang}:{lang:Language}) {
           {tools.map((p,i)=><article key={p.id} id={p.id}>
             <div className="print">
               <span aria-hidden="true">0{i+1} / 0{tools.length}</span>
-              <img className="study" src={'/'+p.id+'.svg'} alt="" width="640" height="380" loading="lazy"/>
+              <img className="study" src={'/'+p.id+'.svg'} alt={t('Abstract line illustration for ','Ilustración lineal abstracta de ')+p.name} width="640" height="380" loading="lazy"/>
               <canvas aria-hidden="true" className="study" width="640" height="380"/>
               <button type="button" className="replay" hidden aria-label={t('Replay animation for ','Repetir animación de ')+p.name}>
                 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>
               </button>
-              {p.logo?<img className="product-logo" alt="" loading="lazy" decoding="async" src={p.id==='novik'?'/brands/novik-192.webp':p.logo}/>:<b className="research-name">Dermik</b>}
+              {p.logo?<img className="product-logo" alt={t(p.name+' logo','Logotipo de '+p.name)} loading="lazy" decoding="async" src={p.id==='novik'?'/brands/novik-192.webp':p.logo}/>:<b className="research-name">Dermik</b>}
             </div>
             <div className="story arrive">
               <div className="caption"><h3><a href={projectPath(lang,p.id)} title={t('Project overview','Ficha del proyecto')+' · '+p.name}>{p.name}</a></h3><span>{p.status}</span></div>
@@ -107,6 +107,16 @@ export default function App({lang}:{lang:Language}) {
         </div>
       </section>
       <Awards lang={lang}/>
+      <section className="wrap company" id="company" aria-labelledby="company-title">
+        <div className="arrive">
+          <p className="label">{t('The company','La empresa')}</p>
+          <h2 id="company-title">{page.identityTitle[0]} <em>{page.identityTitle[1]}</em></h2>
+        </div>
+        <div className="company-copy arrive">
+          {page.identity.map(text=><p key={text}>{text}</p>)}
+          <p><a href={founder.linkedin}>{founder.honorific} · LinkedIn</a></p>
+        </div>
+      </section>
       <International lang={lang}/>
       <section className="wrap questions" id="questions" aria-labelledby="vision-title">
         <div className="arrive">
